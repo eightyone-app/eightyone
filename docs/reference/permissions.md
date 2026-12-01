@@ -190,7 +190,7 @@ Import data (CSV)
 
 View Products, vendors & purchasing
 
-Capabilities: `inventory.reorder_suggestions`
+Capabilities: `inventory.reorder_suggestions`, `products.labels`
 
 ## `products:manage`
 
@@ -202,7 +202,7 @@ Capabilities: `config.apply`, `products.batch_upsert`
 
 View Inventory
 
-Capabilities: `accounting.inventory_differences`, `customers.list`, `inventory.stock_levels`, `inventory_counts.get`, `inventory_counts.list`, `shipments.get`, `shipments.list`, `stock_transactions.list`, `stock_transactions.query`, `storage_units.get`, `storage_units.list`
+Capabilities: `accounting.inventory_differences`, `customers.list`, `inventory.stock_levels`, `inventory_counts.get`, `inventory_counts.list`, `shipments.get`, `shipments.list`, `stock_transactions.list`, `stock_transactions.query`, `storage_units.get`, `storage_units.labels`, `storage_units.list`
 
 ## `inventory:manage`
 

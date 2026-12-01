@@ -1182,6 +1182,52 @@ Everything that happened to one barcoded unit: where it is now, the tasks that n
 | `tasks` | object[] | yes |  |
 | `transfers` | object[] \| null | yes | null without 'View inventory' |
 
+### `scan.resolve`: Resolve a scanned code
+
+What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', only tasks you may see) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates.
+
+**REST:** `GET /api/v1/scan/resolve` · **Permission:** any member of the company · **Effect:** read · **MCP:** tool `scan_resolve`
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `code` | string | yes | The code as scanned or typed |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `code` | string | yes | The code as scanned |
+| `kind` | `ssu` \| `storageUnit` \| `product` \| `unit` \| `multiple` \| `notFound` | yes |  |
+| `ssu` | object \| null | yes |  |
+| `storageUnit` | object \| null | yes |  |
+| `product` | object \| null | yes |  |
+| `unit` | object \| null | yes |  |
+| `matches` | object[] | yes | When the code matches more than one record (kind 'multiple') |
+| `action` | object \| null | yes | The one action the user may take from here, or null |
+
+### `storage_units.labels`: Storage unit labels
+
+Printable QR labels for storage units: each holds the unit's scan link, which the mobile app's scanner (or any phone camera) opens on the storage unit. Print at 15 mm or more.
+
+**REST:** `POST /api/v1/storage-units/labels` · **Permission:** `inventory:view` · **Effect:** read · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `ids` | string[] | yes | External ids, up to 200 |
+
+**Output:** an array of
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+| `url` | string | yes | What the QR code holds: the record's scan link |
+| `png` | string | yes | The QR code as a data: URL (PNG) |
+
 ### `stock_transactions.query`: Query the Transfers page
 
 One page of the dashboard's Transfers list: transfers (a stock transaction group, or a movement with none), newest first, with every line of each, filtered by direction and search, plus the company's counts for the summary tiles.
@@ -1758,6 +1804,47 @@ Decide each line of a finalized count and post it. accepted: stock becomes the c
 | `createdAt` | string (date-time) | yes |  |
 | `lines` | object[] | yes |  |
 
+## Products
+
+### `products.labels`: Product labels
+
+Printable QR labels for products (the catalog item, not a unit): each holds the product's scan link, which the mobile app's scanner (or any phone camera) opens on the product. Print at 15 mm or more.
+
+**REST:** `POST /api/v1/products/labels` · **Permission:** `products:view` · **Effect:** read · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `ids` | string[] | yes | External ids, up to 200 |
+
+**Output:** an array of
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+| `url` | string | yes | What the QR code holds: the record's scan link |
+| `png` | string | yes | The QR code as a data: URL (PNG) |
+
+### `products.batch_upsert`: Create or update many products
+
+Bring products in from another system (an ERP, or your MES through the MES mirror) by SKU: a new SKU creates the product, a known one (case-insensitive) updates the fields you send. General information only: name, description, unit of measurement, category, active. Up to 500; each succeeds or fails on its own (results in input order).
+
+**REST:** `POST /api/v1/products/batch` · **Permission:** `products:manage` · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `products` | any[] | yes | Each item: sku, name, and optionally description, unitOfMeasurement, category, isActive |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `results` | object[] | yes |  |
+
 ## Production
 
 ### `work_orders.list`: List work orders
@@ -1972,26 +2059,6 @@ The company's on-prem MES connectors and their health: last heartbeat, last comp
 | `lastError` | string \| null | yes |  |
 | `lastErrorAt` | string (date-time) \| null | yes |  |
 | `stats` | object \| null | yes | Counts from its last cycle |
-
-## Products
-
-### `products.batch_upsert`: Create or update many products
-
-Bring products in from another system (an ERP, or your MES through the MES mirror) by SKU: a new SKU creates the product, a known one (case-insensitive) updates the fields you send. General information only: name, description, unit of measurement, category, active. Up to 500; each succeeds or fails on its own (results in input order).
-
-**REST:** `POST /api/v1/products/batch` · **Permission:** `products:manage` · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** supported · **MCP:** no
-
-**Input**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `products` | any[] | yes | Each item: sku, name, and optionally description, unitOfMeasurement, category, isActive |
-
-**Output**
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `results` | object[] | yes |  |
 
 ## Webhooks
 
