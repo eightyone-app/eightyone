@@ -1184,7 +1184,7 @@ Everything that happened to one barcoded unit: where it is now, the tasks that n
 
 ### `scan.resolve`: Resolve a scanned code
 
-What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', only tasks you may see) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates.
+What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', the machine's tasks as My Station shows them in the app, only tasks you may see otherwise) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates.
 
 **REST:** `GET /api/v1/scan/resolve` · **Permission:** any member of the company · **Effect:** read · **MCP:** tool `scan_resolve`
 

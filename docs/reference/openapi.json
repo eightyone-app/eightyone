@@ -29166,7 +29166,7 @@
       "get": {
         "operationId": "scan.resolve",
         "summary": "Resolve a scanned code",
-        "description": "What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', only tasks you may see) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates.\n\nPermission: `member`.",
+        "description": "What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', the machine's tasks as My Station shows them in the app, only tasks you may see otherwise) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates.\n\nPermission: `member`.",
         "tags": [
           "Inventory"
         ],
@@ -29335,7 +29335,7 @@
                                 ],
                                 "additionalProperties": false
                               },
-                              "description": "Open tasks on it that you may see, the 3 due first"
+                              "description": "Open work on it, the 3 due first: its tasks, and bulk tasks (QC rounds) whose sub-task on it is open, with that sub-task's title and status. In the app, every task on the machine (as My Station shows it); through an API key or agent, only the tasks you may see"
                             },
                             "openTaskCount": {
                               "type": "integer",
