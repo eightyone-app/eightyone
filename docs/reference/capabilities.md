@@ -302,7 +302,7 @@ Create a task of a task type, exactly as the dashboard does: the type's defaults
 
 ### `tasks.update`: Update a task
 
-Change a task, with the dashboard's rules: status changes need 'Change task status from mobile' (assignees may still complete their own work), reassigning needs 'Reassign tasks', blocked tasks can't progress, producing tasks complete with goodQuantity / scrapQuantity (counts during the run: tasks_record_counts), maintenance types may need failure codes (problemCodeId, causeCodeId, remedyCodeId) to complete, 'incomplete' needs a reason and can create a follow-up (createFollowUp), 'declined' needs a reason. Tasks sent to a partner only accept details, dueDate and priorityId.
+Change a task, with the dashboard's rules: status changes need 'Change task status from mobile' (assignees may still complete their own work), reassigning needs 'Reassign tasks', blocked tasks can't progress, producing tasks complete with goodQuantity / scrapQuantity (counts during the run: tasks_record_counts), maintenance types may need failure codes (problemCodeId, causeCodeId, remedyCodeId) to complete, 'incomplete' needs a reason and can create a follow-up (createFollowUp), 'declined' needs a reason. Closing a bulk task closes its open sub-tasks: done marks them done, incomplete marks them incomplete with its reason; its follow-up carries the machines not done, and a bulk task completed with machines left incomplete can create one too (createFollowUp). Tasks sent to a partner only accept details, dueDate and priorityId.
 
 **REST:** `PATCH /api/v1/tasks/:id` · **Permission:** any member of the company · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** preview (checks the change and lists its effects, without making it) · **MCP:** tool `tasks_update`
 
@@ -324,7 +324,7 @@ Change a task, with the dashboard's rules: status changes need 'Change task stat
 | `assigneeIds` | integer[] |  | Personnel ids: replaces the assignees |
 | `incompleteReason` | string |  |  |
 | `declinedReason` | string |  |  |
-| `createFollowUp` | boolean |  | With status 'incomplete': create a follow-up task for the rest |
+| `createFollowUp` | boolean |  | With status 'incomplete': create a follow-up task for the rest. On a bulk task completed with machines left incomplete: a follow-up for those machines |
 | `goodQuantity` | number |  |  |
 | `scrapQuantity` | number |  |  |
 | `scrapReasonCodeId` | integer |  |  |

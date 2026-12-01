@@ -36998,7 +36998,7 @@
       "patch": {
         "operationId": "tasks.update",
         "summary": "Update a task",
-        "description": "Change a task, with the dashboard's rules: status changes need 'Change task status from mobile' (assignees may still complete their own work), reassigning needs 'Reassign tasks', blocked tasks can't progress, producing tasks complete with goodQuantity / scrapQuantity (counts during the run: tasks_record_counts), maintenance types may need failure codes (problemCodeId, causeCodeId, remedyCodeId) to complete, 'incomplete' needs a reason and can create a follow-up (createFollowUp), 'declined' needs a reason. Tasks sent to a partner only accept details, dueDate and priorityId.\n\nPermission: `member`.",
+        "description": "Change a task, with the dashboard's rules: status changes need 'Change task status from mobile' (assignees may still complete their own work), reassigning needs 'Reassign tasks', blocked tasks can't progress, producing tasks complete with goodQuantity / scrapQuantity (counts during the run: tasks_record_counts), maintenance types may need failure codes (problemCodeId, causeCodeId, remedyCodeId) to complete, 'incomplete' needs a reason and can create a follow-up (createFollowUp), 'declined' needs a reason. Closing a bulk task closes its open sub-tasks: done marks them done, incomplete marks them incomplete with its reason; its follow-up carries the machines not done, and a bulk task completed with machines left incomplete can create one too (createFollowUp). Tasks sent to a partner only accept details, dueDate and priorityId.\n\nPermission: `member`.",
         "tags": [
           "Tasks"
         ],
@@ -37162,7 +37162,7 @@
                     "type": "string"
                   },
                   "createFollowUp": {
-                    "description": "With status 'incomplete': create a follow-up task for the rest",
+                    "description": "With status 'incomplete': create a follow-up task for the rest. On a bulk task completed with machines left incomplete: a follow-up for those machines",
                     "type": "boolean"
                   },
                   "goodQuantity": {
