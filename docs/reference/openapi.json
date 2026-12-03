@@ -5995,7 +5995,7 @@
                                     "type": "boolean"
                                   },
                                   "options": {
-                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export",
+                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export. To show a field only when another field has a given answer, add { \"id\": \"visibleWhen\", \"fieldTitle\": \"<the other field's title>\", \"equals\": \"<answer>\" } to its options (on a select, after its choices). The controlling field must be a select (equals one of its choice titles), checkbox or ssu_status (\"true\" / \"false\"), tag_chooser (an option id), short_text or tags (the exact text). Fields that can carry a condition: text, short_text, number, checkbox, select, datetime, camera, signature, location, qr, tags, target_time. A hidden field is never required and its answer is dropped. Not on data-request forms or the issue-title field",
                                     "type": "array",
                                     "items": {}
                                   },
@@ -6467,7 +6467,7 @@
                                     "type": "boolean"
                                   },
                                   "options": {
-                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export",
+                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export. To show a field only when another field has a given answer, add { \"id\": \"visibleWhen\", \"fieldTitle\": \"<the other field's title>\", \"equals\": \"<answer>\" } to its options (on a select, after its choices). The controlling field must be a select (equals one of its choice titles), checkbox or ssu_status (\"true\" / \"false\"), tag_chooser (an option id), short_text or tags (the exact text). Fields that can carry a condition: text, short_text, number, checkbox, select, datetime, camera, signature, location, qr, tags, target_time. A hidden field is never required and its answer is dropped. Not on data-request forms or the issue-title field",
                                     "type": "array",
                                     "items": {}
                                   },
@@ -8558,7 +8558,7 @@
                                   "type": "boolean"
                                 },
                                 "options": {
-                                  "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export",
+                                  "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export. To show a field only when another field has a given answer, add { \"id\": \"visibleWhen\", \"fieldTitle\": \"<the other field's title>\", \"equals\": \"<answer>\" } to its options (on a select, after its choices). The controlling field must be a select (equals one of its choice titles), checkbox or ssu_status (\"true\" / \"false\"), tag_chooser (an option id), short_text or tags (the exact text). Fields that can carry a condition: text, short_text, number, checkbox, select, datetime, camera, signature, location, qr, tags, target_time. A hidden field is never required and its answer is dropped. Not on data-request forms or the issue-title field",
                                   "type": "array",
                                   "items": {}
                                 },
@@ -9030,7 +9030,7 @@
                                   "type": "boolean"
                                 },
                                 "options": {
-                                  "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export",
+                                  "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export. To show a field only when another field has a given answer, add { \"id\": \"visibleWhen\", \"fieldTitle\": \"<the other field's title>\", \"equals\": \"<answer>\" } to its options (on a select, after its choices). The controlling field must be a select (equals one of its choice titles), checkbox or ssu_status (\"true\" / \"false\"), tag_chooser (an option id), short_text or tags (the exact text). Fields that can carry a condition: text, short_text, number, checkbox, select, datetime, camera, signature, location, qr, tags, target_time. A hidden field is never required and its answer is dropped. Not on data-request forms or the issue-title field",
                                   "type": "array",
                                   "items": {}
                                 },
@@ -10940,7 +10940,7 @@
                                     "type": "boolean"
                                   },
                                   "options": {
-                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export",
+                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export. To show a field only when another field has a given answer, add { \"id\": \"visibleWhen\", \"fieldTitle\": \"<the other field's title>\", \"equals\": \"<answer>\" } to its options (on a select, after its choices). The controlling field must be a select (equals one of its choice titles), checkbox or ssu_status (\"true\" / \"false\"), tag_chooser (an option id), short_text or tags (the exact text). Fields that can carry a condition: text, short_text, number, checkbox, select, datetime, camera, signature, location, qr, tags, target_time. A hidden field is never required and its answer is dropped. Not on data-request forms or the issue-title field",
                                     "type": "array",
                                     "items": {}
                                   },
@@ -11412,7 +11412,7 @@
                                     "type": "boolean"
                                   },
                                   "options": {
-                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export",
+                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export. To show a field only when another field has a given answer, add { \"id\": \"visibleWhen\", \"fieldTitle\": \"<the other field's title>\", \"equals\": \"<answer>\" } to its options (on a select, after its choices). The controlling field must be a select (equals one of its choice titles), checkbox or ssu_status (\"true\" / \"false\"), tag_chooser (an option id), short_text or tags (the exact text). Fields that can carry a condition: text, short_text, number, checkbox, select, datetime, camera, signature, location, qr, tags, target_time. A hidden field is never required and its answer is dropped. Not on data-request forms or the issue-title field",
                                     "type": "array",
                                     "items": {}
                                   },
@@ -13513,7 +13513,7 @@
                                     "type": "boolean"
                                   },
                                   "options": {
-                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export",
+                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export. To show a field only when another field has a given answer, add { \"id\": \"visibleWhen\", \"fieldTitle\": \"<the other field's title>\", \"equals\": \"<answer>\" } to its options (on a select, after its choices). The controlling field must be a select (equals one of its choice titles), checkbox or ssu_status (\"true\" / \"false\"), tag_chooser (an option id), short_text or tags (the exact text). Fields that can carry a condition: text, short_text, number, checkbox, select, datetime, camera, signature, location, qr, tags, target_time. A hidden field is never required and its answer is dropped. Not on data-request forms or the issue-title field",
                                     "type": "array",
                                     "items": {}
                                   },
@@ -13985,7 +13985,7 @@
                                     "type": "boolean"
                                   },
                                   "options": {
-                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export",
+                                    "description": "Type-specific settings, as the Mobile Builder stores them: select → [{ \"id\": \"1\", \"title\": \"Pass\", \"type\": \"select\" }, …]; number → [{ \"id\": \"config\", \"uom\": \"mm\", \"target\": 10, \"lsl\": 9.8, \"usl\": 10.2, \"decimals\": 2 }]. Copy the shape from an export. To show a field only when another field has a given answer, add { \"id\": \"visibleWhen\", \"fieldTitle\": \"<the other field's title>\", \"equals\": \"<answer>\" } to its options (on a select, after its choices). The controlling field must be a select (equals one of its choice titles), checkbox or ssu_status (\"true\" / \"false\"), tag_chooser (an option id), short_text or tags (the exact text). Fields that can carry a condition: text, short_text, number, checkbox, select, datetime, camera, signature, location, qr, tags, target_time. A hidden field is never required and its answer is dropped. Not on data-request forms or the issue-title field",
                                     "type": "array",
                                     "items": {}
                                   },
