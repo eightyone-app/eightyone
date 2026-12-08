@@ -35,7 +35,7 @@ Status changes follow the rules people get in the dashboard and the app:
 Completing a task is filling in its form and setting it to done. Through the API or an agent, that's `tasks.submit_form` with the answers and the status (`tasks.get_form` lists the fields first).
 
 - **Required fields** must be filled. The server checks every completed form, from any client.
-- **Measurements outside their limits** fail the check. The completed task then opens an NCR of the company's NCR type, linked to it.
+- **Measurements outside their limits** fail the check. The failure is recorded on the form and returned in `failedChecks`; nothing is opened for it automatically (`ncrs.open` raises an NCR when one is wanted).
 - **Machine-status fields** set the machine's status.
 - **Inventory tasks** post their stock moves.
 - **Producing tasks** post their output and consume their recipe.

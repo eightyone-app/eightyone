@@ -33,7 +33,7 @@ Goal: help the people on the floor get the day's work done. Release work, move t
   - a producing task also needs its counts (or counts recorded during the run);
   - a maintenance task needs failure codes: `problemCodeId`, `causeCodeId`, `remedyCodeId`.
 - **What the preview tells you:**
-  - a measurement outside its limits opens an NCR;
+  - a measurement outside its limits is listed as a failed check (it is recorded, nothing opens by itself);
   - a machine-status field changes the machine's status;
   - the work order moves on.
 - **Fields you can't fill:** photos, signatures, scans, stock and location fields are filled in the app. When one is required, the task waits for a person: tell the user who and what.
@@ -41,7 +41,7 @@ Goal: help the people on the floor get the day's work done. Release work, move t
 
 ## Quality
 
-- **A failed check** opens an NCR by itself. `ncrs_open` is for problems people find: give `foundOn` (the task where it was found) and the lot or product.
+- **A failed check** is recorded on the form and returned in `failedChecks`; nothing opens by itself. When the user wants an NCR for it, open one with `ncrs_open`: give `foundOn` (the task where it was found) and the lot or product.
 - **Disposition:** `ncrs_disposition`, once per NCR, and only with the decision of someone who holds 'Disposition NCRs'.
   - Scrap moves stock to the bads bin and blocks the lot.
   - Rework creates a rework task.
