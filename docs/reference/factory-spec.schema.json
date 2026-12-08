@@ -909,7 +909,7 @@
             "type": "boolean"
           },
           "recurrenceHours": {
-            "description": "Completing a task schedules the next one this many hours later (time-based PM); 0 = off",
+            "description": "Closing a task (done, submitted, incomplete or declined) schedules the next one this many hours later, once per task (time-based PM, recurring audits); 0 = off",
             "anyOf": [
               {
                 "type": "integer",

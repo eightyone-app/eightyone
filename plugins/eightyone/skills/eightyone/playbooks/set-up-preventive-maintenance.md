@@ -17,7 +17,7 @@ A maintenance **task type** per kind of service, for example "Laser monthly serv
 
 | Trigger | Where in the spec | Example |
 | --- | --- | --- |
-| **Time** | `recurrenceHours` on the task type: completing one schedules the next | Every 720 h (30 days) |
+| **Time** | `recurrenceHours` on the task type: closing one (any way) schedules the next | Every 720 h (30 days) |
 | **Usage** | `machineData[].meters` (manual) or a counter signal with `isMeter: true`, plus a `conditionRules` entry with `mode: "meter_delta"` | Every 1000 strokes, every 250 run hours |
 | **Condition** | `machineData[].signals` plus a `conditionRules` entry with `operator` `gt` or `lt` and a `threshold` | Spindle temperature above 80 °C |
 

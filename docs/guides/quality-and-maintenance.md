@@ -21,7 +21,7 @@
 - **Corrective work** is a task of a maintenance type, opened by a person, an issue report (from the app or a QR code), or a condition rule on machine data.
 - **Failure coding:** maintenance types can require a problem, a cause and a remedy code to complete (`tasks.update` or `tasks.submit_form` with `problemCodeId`, `causeCodeId`, `remedyCodeId`). `analytics.failure_pareto` ranks failure modes.
 - **Preventive maintenance** has three triggers:
-  - **time-based:** a task type's recurrence schedules the next task when one completes;
+  - **time-based:** a task type's recurrence schedules the next task when one closes (done, submitted, incomplete or declined), once per task;
   - **usage-based:** a meter (run hours, strokes, cycles) with a rule "every N" opens a task each time the meter advances by N;
   - **condition-based:** a rule on a live signal (temperature above 80) opens a task when it's crossed.
 - **Meters:** manual meters take readings (`meters.record_reading`, the running total), and signal meters count from machine data. A reading's preview says which preventive tasks it would open.
