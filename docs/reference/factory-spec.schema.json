@@ -908,6 +908,14 @@
           "allowFieldTakeover": {
             "type": "boolean"
           },
+          "reportMode": {
+            "description": "How workers report on mobile: 'form', or 'voice' (a hold-to-talk button; the recording is transcribed and fills the form, which stays one tap away)",
+            "type": "string",
+            "enum": [
+              "form",
+              "voice"
+            ]
+          },
           "recurrenceHours": {
             "description": "Closing a task (done, submitted, incomplete or declined) schedules the next one this many hours later, once per task (time-based PM, recurring audits); 0 = off",
             "anyOf": [
@@ -1740,6 +1748,7 @@
                 "tasks:reassign",
                 "tasks:change_status_mobile",
                 "tasks:edit_submitted_form",
+                "tasks:listen_recordings",
                 "task_types:view",
                 "task_types:manage",
                 "mobile_builder:view",

@@ -46,6 +46,12 @@ Change task status from mobile
 
 Edit a closed task's submitted form
 
+## `tasks:listen_recordings`
+
+Listen to the voice recordings sent on tasks
+
+Capabilities: `tasks.voice_notes`
+
 ## `task_types:view`
 
 View Task types & work centers

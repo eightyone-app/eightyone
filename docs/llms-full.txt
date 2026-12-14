@@ -1227,6 +1227,91 @@ The technician scans (or, for a damaged label, types) the barcode of the unit in
 | `expected` | object | yes | The unit the task names (before a retarget) |
 | `unitVerifiedAt` | string (date-time) \| null | yes |  |
 
+### `tasks.voice_upload_url`: Get an upload URL for a voice recording
+
+A short-lived URL to upload one push-to-talk recording on a task. PUT the audio to it with the same Content-Type and exactly sizeBytes bytes, then call tasks.voice_confirm with the same input. Every recording carries the worker's consent to being recorded, as the phone showed it.
+
+**Permission:** any member of the company · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** not supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `taskId` | string | yes | The task's id |
+| `clientId` | string | yes | The device's id for the recording: the same id on every retry |
+| `contentType` | string | yes | The recording's audio type, e.g. audio/webm or audio/mp4 (no codecs) |
+| `recordedAt` | string (date-time) | yes | When the recording was made |
+| `sizeBytes` | integer | yes | The recording's size in bytes: the upload must be exactly this size |
+| `subTaskId` | integer |  | A bulk task's machine (sub-task id): the recording is about that machine |
+| `consent` | object | yes | The worker's agreement to be recorded, as the phone showed it. Required: no recording without it |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `uploadUrl` | string | yes |  |
+
+### `tasks.voice_confirm`: Confirm a voice recording was uploaded
+
+Records an uploaded push-to-talk recording on its task and moves the task to submitted (a task already closed stays as it is). With subTaskId, the recording is about that machine of a bulk task: the sub-task moves to submitted and the parent task is left as it is. Call it with the input given to tasks.voice_upload_url. Retrying is safe: the recording is recorded once. The device may delete its copy once this answers. With submit false the status is left alone: the device closes the task itself, after the sheets it needs (failure codes, counts). The consent is recorded once per user and version of its text, and the recording points at it.
+
+**Permission:** any member of the company · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** not supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `taskId` | string | yes | The task's id |
+| `clientId` | string | yes | The device's id for the recording: the same id on every retry |
+| `contentType` | string | yes | The recording's audio type, e.g. audio/webm or audio/mp4 (no codecs) |
+| `recordedAt` | string (date-time) | yes | When the recording was made |
+| `sizeBytes` | integer | yes | The recording's size in bytes: the upload must be exactly this size |
+| `subTaskId` | integer |  | A bulk task's machine (sub-task id): the recording is about that machine |
+| `consent` | object | yes | The worker's agreement to be recorded, as the phone showed it. Required: no recording without it |
+| `durationMs` | integer |  |  |
+| `submit` | boolean |  | false: record it and leave the status alone. Default true: move the task to submitted |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `alreadyReceived` | boolean | yes |  |
+| `status` | string | yes |  |
+| `statusChanged` | boolean | yes |  |
+| `statusError` | string \| null | yes | Why the task didn't move to submitted, when it didn't |
+
+### `tasks.voice_notes`: List a task's voice recordings
+
+The push-to-talk recordings sent on a task, oldest first, each with a URL to play it that expires after an hour and its transcript; and the AI's fills of the task's form from them, newest first.
+
+**Permission:** `tasks:listen_recordings` · **Effect:** read · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `taskId` | string | yes | The task's id |
+
+**Output:** `{ data, pagination }`, each item:
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `recordedAt` | string (date-time) | yes |  |
+| `durationMs` | integer \| null | yes |  |
+| `sizeBytes` | integer \| null | yes |  |
+| `subTaskId` | integer \| null | yes | The bulk task's machine it is about, if any |
+| `contentType` | string | yes |  |
+| `recordedBy` | string \| null | yes | Who sent it, by name |
+| `transcriptStatus` | `pending` \| `running` \| `done` \| `failed` | yes |  |
+| `transcript` | string \| null | yes | What was said (AWS Transcribe), once done |
+| `transcriptLanguage` | string \| null | yes |  |
+| `transcriptError` | string \| null | yes |  |
+| `audioDeleted` | boolean | yes | The audio is past its retention and deleted; the transcript stays |
+| `consent` | object \| null | yes | The worker's consent the recording was made under: null on recordings sent before 2026-12-14 |
+| `url` | string \| null | yes | Null when the audio is no longer in storage |
+
 ## Task types
 
 ### `task_types.list`: List task types
@@ -1257,6 +1342,7 @@ The company's task types: the templates every task is created from (work orders'
 | `isInventory` | boolean | yes |  |
 | `defaultUseTransit` | boolean | yes | Inventory tasks stage stock through the transit bin by default |
 | `isBulk` | boolean | yes |  |
+| `reportMode` | `form` \| `voice` | yes | How workers report on mobile: the form, or a hold-to-talk button whose recording fills the form |
 | `workCenterId` | integer \| null | yes |  |
 | `team` | object \| null | yes | The team whose members see and take this type's tasks. Changing it moves every task of the type |
 | `parentProductId` | integer \| null | yes | The product a production operation of this type makes |
@@ -1290,6 +1376,7 @@ One task type by its id.
 | `isInventory` | boolean | yes |  |
 | `defaultUseTransit` | boolean | yes | Inventory tasks stage stock through the transit bin by default |
 | `isBulk` | boolean | yes |  |
+| `reportMode` | `form` \| `voice` | yes | How workers report on mobile: the form, or a hold-to-talk button whose recording fills the form |
 | `workCenterId` | integer \| null | yes |  |
 | `team` | object \| null | yes | The team whose members see and take this type's tasks. Changing it moves every task of the type |
 | `parentProductId` | integer \| null | yes | The product a production operation of this type makes |
@@ -6010,6 +6097,12 @@ Change task status from mobile
 ## `tasks:edit_submitted_form`
 
 Edit a closed task's submitted form
+
+## `tasks:listen_recordings`
+
+Listen to the voice recordings sent on tasks
+
+Capabilities: `tasks.voice_notes`
 
 ## `task_types:view`
 
