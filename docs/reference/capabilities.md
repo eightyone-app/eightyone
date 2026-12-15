@@ -595,7 +595,7 @@ Records an uploaded push-to-talk recording on its task and moves the task to sub
 
 ### `tasks.voice_notes`: List a task's voice recordings
 
-The push-to-talk recordings sent on a task, oldest first, each with a URL to play it that expires after an hour and its transcript; and the AI's fills of the task's form from them, newest first.
+The push-to-talk recordings sent on a task, oldest first, each with a URL to play it that expires after an hour and its transcript; and the AI's fills of the task's form from them, newest first. Reading the transcripts is recorded in the audit log.
 
 **Permission:** `tasks:listen_recordings` · **Effect:** read · **MCP:** no
 
@@ -623,6 +623,33 @@ The push-to-talk recordings sent on a task, oldest first, each with a URL to pla
 | `audioDeleted` | boolean | yes | The audio is past its retention and deleted; the transcript stays |
 | `consent` | object \| null | yes | The worker's consent the recording was made under: null on recordings sent before 2026-12-14 |
 | `url` | string \| null | yes | Null when the audio is no longer in storage |
+
+### `voice_reports.list`: List voice reports
+
+Tasks workers reported on by voice (push-to-talk), latest recording first: each with every recording's transcript, who said it, and the consent to being recorded the worker gave (the text they were shown and when they agreed); and the AI's fill of the task's form from them: each answer with the words it came from and whether it was said or inferred, what was written to the form (applied), what was not and why (skipped), and required fields left empty. Use it to find what workers said that the form did not take: answers in skipped, and anything in a transcript that no answer quotes. Filters choose the tasks (from / to: when a recording was made); each task comes with all its recordings. The audio itself is never shared here. Only tasks you can see. Each read of a transcript is recorded in the audit log, under your name.
+
+**Permission:** `tasks:listen_recordings` · **Effect:** read · **MCP:** tool `voice_reports_list`
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `limit` | integer |  | Tasks per page (1–50, default 20) |
+| `offset` | integer |  | Tasks to skip |
+| `taskId` | string |  | One task's id |
+| `ssuId` | string |  | SSU external id: recordings about this machine |
+| `typeId` | string |  | Task type external id |
+| `from` | string (date-time) \| string (date) |  | Tasks with a recording made at or after this time |
+| `to` | string (date-time) \| string (date) |  | Tasks with a recording made before this time |
+
+**Output:** `{ data, pagination }`, each item:
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `task` | object | yes |  |
+| `lastRecordedAt` | string (date-time) | yes | When the task's latest recording was made |
+| `recordings` | object[] | yes | Every recording on the task, oldest first |
+| `fill` | object \| null | yes | The AI's latest completed fill of the task's form from the recordings (the latest attempt when none completed); null when none was made yet |
 
 ## Task types
 

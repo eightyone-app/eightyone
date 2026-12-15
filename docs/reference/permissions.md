@@ -50,7 +50,7 @@ Edit a closed task's submitted form
 
 Listen to the voice recordings sent on tasks
 
-Capabilities: `tasks.voice_notes`
+Capabilities: `tasks.voice_notes`, `voice_reports.list`
 
 ## `task_types:view`
 
