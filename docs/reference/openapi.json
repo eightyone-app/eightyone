@@ -24848,7 +24848,7 @@
       "post": {
         "operationId": "line_items.delete_units",
         "summary": "Delete units",
-        "description": "Delete units (line items) of any product: they leave stock without a transfer, so each one raises a \"Units deleted\" transfer alert (type 16) naming the unit and the storage unit it was in, and an audit entry with what it held. Refused for a unit an open task names: close the task or move it to another unit first. The unit's history (its tasks and transfers) stays. For an EightyOne-coded product, its information is free for a new unit afterwards. Up to 100 at a time. Needs the company's unit_info feature.\n\nPermission: `products:manage`.",
+        "description": "Delete units (line items) of any product: they leave stock without a transfer, so each one raises a \"Units deleted\" transfer alert (type 16) naming the unit and the storage unit it was in, and an audit entry with what it held. Refused for a unit an open task names: close the task or move it to another unit first. The unit's history (its tasks and transfers) stays. For an EightyOne-coded product, its information is free for a new unit afterwards. Up to 100 at a time. Every unit delete goes through here (the Units page, and the company-wide unit list's DELETE /line-items/bulk), with or without the unit_info feature.\n\nPermission: `products:manage`.",
         "tags": [
           "Products"
         ],
