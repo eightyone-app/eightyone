@@ -1230,6 +1230,10 @@
                 "useInIssueTitle": {
                   "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
                   "type": "boolean"
+                },
+                "useInFlows": {
+                  "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -1602,6 +1606,27 @@
                 "waitsForTrigger": {
                   "description": "The task created is blocked until the triggering task is done",
                   "type": "boolean"
+                },
+                "ifAnswer": {
+                  "description": "Fire only when the triggering task's submitted form gives this answer. onStatus must be submitted, done or incomplete",
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "A `from` form field marked useInFlows"
+                    },
+                    "equals": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "equals"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -1701,6 +1726,10 @@
                 },
                 "useInIssueTitle": {
                   "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
+                  "type": "boolean"
+                },
+                "useInFlows": {
+                  "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
                   "type": "boolean"
                 }
               },

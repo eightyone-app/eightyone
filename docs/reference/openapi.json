@@ -6010,6 +6010,10 @@
                                   "useInIssueTitle": {
                                     "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
                                     "type": "boolean"
+                                  },
+                                  "useInFlows": {
+                                    "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -6382,6 +6386,27 @@
                                   "waitsForTrigger": {
                                     "description": "The task created is blocked until the triggering task is done",
                                     "type": "boolean"
+                                  },
+                                  "ifAnswer": {
+                                    "description": "Fire only when the triggering task's submitted form gives this answer. onStatus must be submitted, done or incomplete",
+                                    "type": "object",
+                                    "properties": {
+                                      "field": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A `from` form field marked useInFlows"
+                                      },
+                                      "equals": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                                      }
+                                    },
+                                    "required": [
+                                      "field",
+                                      "equals"
+                                    ],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -6481,6 +6506,10 @@
                                   },
                                   "useInIssueTitle": {
                                     "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
+                                    "type": "boolean"
+                                  },
+                                  "useInFlows": {
+                                    "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
                                     "type": "boolean"
                                   }
                                 },
@@ -8582,6 +8611,10 @@
                                 "useInIssueTitle": {
                                   "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
                                   "type": "boolean"
+                                },
+                                "useInFlows": {
+                                  "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -8954,6 +8987,27 @@
                                 "waitsForTrigger": {
                                   "description": "The task created is blocked until the triggering task is done",
                                   "type": "boolean"
+                                },
+                                "ifAnswer": {
+                                  "description": "Fire only when the triggering task's submitted form gives this answer. onStatus must be submitted, done or incomplete",
+                                  "type": "object",
+                                  "properties": {
+                                    "field": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "A `from` form field marked useInFlows"
+                                    },
+                                    "equals": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                                    }
+                                  },
+                                  "required": [
+                                    "field",
+                                    "equals"
+                                  ],
+                                  "additionalProperties": false
                                 }
                               },
                               "required": [
@@ -9053,6 +9107,10 @@
                                 },
                                 "useInIssueTitle": {
                                   "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
+                                  "type": "boolean"
+                                },
+                                "useInFlows": {
+                                  "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
                                   "type": "boolean"
                                 }
                               },
@@ -10973,6 +11031,10 @@
                                   "useInIssueTitle": {
                                     "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
                                     "type": "boolean"
+                                  },
+                                  "useInFlows": {
+                                    "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -11345,6 +11407,27 @@
                                   "waitsForTrigger": {
                                     "description": "The task created is blocked until the triggering task is done",
                                     "type": "boolean"
+                                  },
+                                  "ifAnswer": {
+                                    "description": "Fire only when the triggering task's submitted form gives this answer. onStatus must be submitted, done or incomplete",
+                                    "type": "object",
+                                    "properties": {
+                                      "field": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A `from` form field marked useInFlows"
+                                      },
+                                      "equals": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                                      }
+                                    },
+                                    "required": [
+                                      "field",
+                                      "equals"
+                                    ],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -11444,6 +11527,10 @@
                                   },
                                   "useInIssueTitle": {
                                     "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
+                                    "type": "boolean"
+                                  },
+                                  "useInFlows": {
+                                    "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
                                     "type": "boolean"
                                   }
                                 },
@@ -13555,6 +13642,10 @@
                                   "useInIssueTitle": {
                                     "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
                                     "type": "boolean"
+                                  },
+                                  "useInFlows": {
+                                    "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -13927,6 +14018,27 @@
                                   "waitsForTrigger": {
                                     "description": "The task created is blocked until the triggering task is done",
                                     "type": "boolean"
+                                  },
+                                  "ifAnswer": {
+                                    "description": "Fire only when the triggering task's submitted form gives this answer. onStatus must be submitted, done or incomplete",
+                                    "type": "object",
+                                    "properties": {
+                                      "field": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "A `from` form field marked useInFlows"
+                                      },
+                                      "equals": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                                      }
+                                    },
+                                    "required": [
+                                      "field",
+                                      "equals"
+                                    ],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -14026,6 +14138,10 @@
                                   },
                                   "useInIssueTitle": {
                                     "description": "Issue forms only, on one short_text or select field: its answer names the report's task (<machine> · <answer> · <issue>). Makes the field required",
+                                    "type": "boolean"
+                                  },
+                                  "useInFlows": {
+                                    "description": "A flow arrow may wait for this field's answer (a flow edge's ifAnswer). select, tag_chooser, checkbox and ssu_status fields only. While an arrow waits for it, the field keeps its title, this mark and that answer",
                                     "type": "boolean"
                                   }
                                 },
@@ -17610,6 +17726,27 @@
                         "waitsForTrigger": {
                           "description": "The task it creates waits for the triggering task: created open, blocked until that task is done",
                           "type": "boolean"
+                        },
+                        "ifAnswer": {
+                          "description": "Fire only when the triggering task's submitted form gives this answer. Only on submitted, done or incomplete",
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "The title of a field on the `from` type's form marked Use for flows"
+                            },
+                            "equals": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "equals"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -17700,6 +17837,26 @@
                           },
                           "waitsForTrigger": {
                             "type": "boolean"
+                          },
+                          "ifAnswer": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The title of a field on the `from` type's form marked Use for flows"
+                              },
+                              "equals": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "equals"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -17812,7 +17969,7 @@
       "get": {
         "operationId": "flows.get",
         "summary": "Get a flow",
-        "description": "One flow: its task types on the canvas (with positions and whether each takes the triggering task's assignees) and its arrows (when a task of `from` reaches `onStatus`, including being created in it, a task of `to` is created; with waitsForTrigger that task is blocked until the `from` task is done). Task types by name.\n\nPermission: `flows:view`.",
+        "description": "One flow: its task types on the canvas (with positions and whether each takes the triggering task's assignees) and its arrows (when a task of `from` reaches `onStatus`, including being created in it, a task of `to` is created; with waitsForTrigger that task is blocked until the `from` task is done; with ifAnswer only when the `from` task's submitted form gives that answer). Task types by name.\n\nPermission: `flows:view`.",
         "tags": [
           "Flows"
         ],
@@ -17892,6 +18049,26 @@
                           },
                           "waitsForTrigger": {
                             "type": "boolean"
+                          },
+                          "ifAnswer": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The title of a field on the `from` type's form marked Use for flows"
+                              },
+                              "equals": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "equals"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -18120,6 +18297,27 @@
                             "waitsForTrigger": {
                               "description": "The task it creates waits for the triggering task: created open, blocked until that task is done",
                               "type": "boolean"
+                            },
+                            "ifAnswer": {
+                              "description": "Fire only when the triggering task's submitted form gives this answer. Only on submitted, done or incomplete",
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The title of a field on the `from` type's form marked Use for flows"
+                                },
+                                "equals": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                                }
+                              },
+                              "required": [
+                                "field",
+                                "equals"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -18211,6 +18409,27 @@
                             "waitsForTrigger": {
                               "description": "The task it creates waits for the triggering task: created open, blocked until that task is done",
                               "type": "boolean"
+                            },
+                            "ifAnswer": {
+                              "description": "Fire only when the triggering task's submitted form gives this answer. Only on submitted, done or incomplete",
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The title of a field on the `from` type's form marked Use for flows"
+                                },
+                                "equals": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                                }
+                              },
+                              "required": [
+                                "field",
+                                "equals"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -18254,6 +18473,27 @@
                             "waitsForTrigger": {
                               "description": "The task it creates waits for the triggering task: created open, blocked until that task is done",
                               "type": "boolean"
+                            },
+                            "ifAnswer": {
+                              "description": "Fire only when the triggering task's submitted form gives this answer. Only on submitted, done or incomplete",
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The title of a field on the `from` type's form marked Use for flows"
+                                },
+                                "equals": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                                }
+                              },
+                              "required": [
+                                "field",
+                                "equals"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -18340,6 +18580,26 @@
                           },
                           "waitsForTrigger": {
                             "type": "boolean"
+                          },
+                          "ifAnswer": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The title of a field on the `from` type's form marked Use for flows"
+                              },
+                              "equals": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "equals"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -18682,7 +18942,7 @@
                           },
                           "when": {
                             "type": "string",
-                            "description": "e.g. Inspection reaches done"
+                            "description": "e.g. Inspection reaches done, or Inspection reaches done if Result = Fail"
                           },
                           "creates": {
                             "type": "string"

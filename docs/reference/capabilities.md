@@ -3861,7 +3861,7 @@ If a task of this type reaches this status, which tasks do the company's flows c
 
 ### `flows.get`: Get a flow
 
-One flow: its task types on the canvas (with positions and whether each takes the triggering task's assignees) and its arrows (when a task of `from` reaches `onStatus`, including being created in it, a task of `to` is created; with waitsForTrigger that task is blocked until the `from` task is done). Task types by name.
+One flow: its task types on the canvas (with positions and whether each takes the triggering task's assignees) and its arrows (when a task of `from` reaches `onStatus`, including being created in it, a task of `to` is created; with waitsForTrigger that task is blocked until the `from` task is done; with ifAnswer only when the `from` task's submitted form gives that answer). Task types by name.
 
 **REST:** `GET /api/v1/flows/:id` · **Permission:** `flows:view` · **Effect:** read · **MCP:** tool `flows_get`
 
