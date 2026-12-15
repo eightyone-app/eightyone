@@ -1940,6 +1940,138 @@ Printable QR labels for products (the catalog item, not a unit): each holds the 
 | `url` | string | yes | What the QR code holds: the record's scan link |
 | `png` | string | yes | The QR code as a data: URL (PNG) |
 
+### `products.units`: A product's units
+
+The units (line items) of one product with the information the product defines for them (unitFields), and where each one is, by code. code: only the unit(s) with that code (for a product whose codes EightyOne makes, the code is the JSON of the unit's information, as its ID card's QR holds it). Needs the company's unit_info feature.
+
+**REST:** `GET /api/v1/products/:id/units` · **Permission:** `products:view` · **Effect:** read · **MCP:** tool `products_units`
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Product external id |
+| `code` | string |  | Only the unit(s) with this code |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `product` | object | yes |  |
+| `units` | object[] | yes |  |
+| `truncated` | boolean | yes | More than 5000 units: the first 5000 by code |
+
+### `products.unit_settings`: Set a product's unit information
+
+The information each unit of a product carries (up to 20 fields: text, number, date or a list of choices; required or not) and who makes its units' codes: 'external' (a vendor's or the client's label) or 'eightyone' (a unit's code is the JSON of its information, printed as a QR ID card). Send every field, in order: a field without a key is new, a known field left out is removed (its values stay on the units, hidden). A field's type can't change, nor a list choice be removed, while units hold values for it. For an EightyOne-coded product, every unit's code follows its information: switching to 'eightyone', or renaming, reordering or removing a field, rewrites the codes (recoded counts them; their printed ID cards stop scanning). Refused when a unit would be left without information or two units would share a code. Needs the company's unit_info feature.
+
+**REST:** `PUT /api/v1/products/:id/unit-settings` · **Permission:** `products:manage` · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Product external id |
+| `codeSource` | `external` \| `eightyone` |  |  |
+| `unitFields` | object[] |  |  |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Product external id |
+| `name` | string | yes |  |
+| `sku` | string \| null | yes |  |
+| `codeType` | string \| null | yes | Set: each unit carries its own code |
+| `codeSource` | `external` \| `eightyone` | yes | external: a vendor's or the client's label; eightyone: our QR ID card |
+| `unitFields` | object[] | yes |  |
+| `recoded` | number | yes | Units whose code changed with this: reprint their ID cards |
+
+### `line_items.update_info`: Set a unit's information
+
+Set or clear (null) values of a unit's information, by field key (products.units gives the keys). Only the keys sent change. Values are checked against the field: text up to 200 characters, a number, a date (YYYY-MM-DD), or one of a list's choices. A required field can't be cleared. For a product whose codes EightyOne makes, the unit's code is its information, so it changes too (its printed ID card stops scanning): refused when no value would be left, or another unit already has the same information. Needs the company's unit_info feature.
+
+**REST:** `PUT /api/v1/line-items/:id/info` · **Permission:** `products:manage` · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Line item external id |
+| `values` | object | yes | Values by field key; null clears |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `code` | string \| null | yes | The unit's code, after the change |
+| `info` | object | yes |  |
+| `missing` | string[] | yes | Required fields still without a value |
+
+### `line_items.id_cards`: Unit ID cards
+
+Printable QR ID cards for units of products whose codes EightyOne makes (codeSource 'eightyone'). The QR holds the unit's code, which is the JSON of its information ({"field name": value, ...}, in field order): any phone reads it as text, and EightyOne's scanners and search read it as the unit, like any barcode. A card is refused while a required field is empty. A printed card stops scanning once the unit's information changes: print it again. Up to 100 units. Needs the company's unit_info feature.
+
+**REST:** `POST /api/v1/line-items/id-cards` · **Permission:** `products:manage` · **Effect:** read · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `ids` | string[] | yes | Line item external ids, up to 100 |
+
+**Output:** an array of
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `code` | string | yes | What the QR holds: the JSON of the unit's information |
+| `product` | object | yes |  |
+| `info` | object[] | yes | As printed, in field order |
+| `png` | string | yes | The QR code as a data: URL (PNG) |
+
+### `line_items.add_units`: Add units
+
+Register new units of a product whose codes EightyOne makes (codeSource 'eightyone') in a storage unit, each with its information (values by field key, as products.units gives the keys; required fields included). A unit's code is the JSON of its information, so no two units of the company may have the same information. Each unit gets a stock movement into the storage unit. Up to 100 at a time. Units of other products come in with their own codes, as received stock. Needs the company's unit_info feature.
+
+**REST:** `POST /api/v1/line-items/add-units` · **Permission:** `products:manage` · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `productId` | string | yes | Product external id |
+| `storageUnitId` | string | yes | Storage unit external id: where the units are |
+| `bin` | `goods` \| `bads` \| `in_use` \| `transit` \| `quarantine` |  |  |
+| `units` | object[] | yes |  |
+
+**Output:** an array of
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `code` | string | yes |  |
+
+### `line_items.delete_units`: Delete units
+
+Delete units (line items) of any product: they leave stock without a transfer, so each one raises a "Units deleted" transfer alert (type 16) naming the unit and the storage unit it was in, and an audit entry with what it held. Refused for a unit an open task names: close the task or move it to another unit first. The unit's history (its tasks and transfers) stays. For an EightyOne-coded product, its information is free for a new unit afterwards. Up to 100 at a time. Needs the company's unit_info feature.
+
+**REST:** `POST /api/v1/line-items/delete-units` · **Permission:** `products:manage` · **Effect:** destructive · **Idempotency-Key:** accepted · **Dry run:** supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `ids` | string[] | yes | Line item external ids, up to 100 |
+
+**Output:** an array of
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `code` | string \| null | yes |  |
+
 ### `products.batch_upsert`: Create or update many products
 
 Bring products in from another system (an ERP, or your MES through the MES mirror) by SKU: a new SKU creates the product, a known one (case-insensitive) updates the fields you send. General information only: name, description, unit of measurement, category, active. Up to 500; each succeeds or fails on its own (results in input order).

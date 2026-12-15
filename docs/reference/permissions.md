@@ -196,13 +196,13 @@ Import data (CSV)
 
 View Products, vendors & purchasing
 
-Capabilities: `inventory.reorder_suggestions`, `products.labels`
+Capabilities: `inventory.reorder_suggestions`, `products.labels`, `products.units`
 
 ## `products:manage`
 
 Manage Products, vendors & purchasing
 
-Capabilities: `config.apply`, `products.batch_upsert`
+Capabilities: `config.apply`, `line_items.add_units`, `line_items.delete_units`, `line_items.id_cards`, `line_items.update_info`, `products.batch_upsert`, `products.unit_settings`
 
 ## `inventory:view`
 
