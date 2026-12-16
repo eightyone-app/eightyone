@@ -1229,6 +1229,39 @@ The machine form record (ssus.form_record, same filters) as a printable PDF that
 | --- | --- | --- | --- |
 | `url` | string | yes |  |
 
+### `ssus.status_history`: Machine status history
+
+Every status change of an SSU (machine), newest first, with what caused it: the task (and its type's rule: on open, dispatch or completion), the form field or issue report, the mirrored MES order, or the person who set it by hand. Also, unless onlyChanges, every time a rule fired and left the status as it was (already in it, held back, or failed), so you can check the status rules work as intended. Windowed (default the last 30 days, at most 366).
+
+**REST:** `GET /api/v1/ssus/:id/status-history` · **Permission:** `tasks:view_all` · **Effect:** read · **MCP:** tool `ssus_status_history`
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | SSU external id |
+| `from` | string |  | ISO date-time; default 30 days before `to` |
+| `to` | string |  | ISO date-time; default now |
+| `onlyChanges` | boolean \| `true` \| `false` |  | true: only moves, without the rules that left the status as it was |
+| `limit` | integer |  | Page size (1–100, default 50) |
+| `offset` | integer |  | Rows to skip |
+
+**Output:** `{ data, pagination }`, each item:
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `at` | string (date-time) | yes |  |
+| `outcome` | `changed` \| `unchanged` \| `held` \| `failed` | yes | changed: the status moved. unchanged: a rule fired and the machine was already in its status. held: the rule held back (see reason). failed: setting it failed, so the status stayed (see error) |
+| `source` | `task_opened` \| `task_dispatched` \| `task_completed` \| `form_field` \| `issue_report` \| `mes_mirror` \| `manual` \| null | yes | What set it: a task type's rule on open / dispatch / completion, a form's machine-status field, an issue report, a mirrored MES order, or a person by hand. Null on rows logged before sources were recorded |
+| `from` | object \| null | yes | The status before (null: none) |
+| `to` | object | yes | The status set, or the one the rule asked for |
+| `durationSeconds` | number \| null | yes | How long the machine was in the status before (moves only) |
+| `reason` | string \| null | yes | Why a rule held back: status_changed_since (a stop found the machine already moved on), another_order_running |
+| `error` | string \| null | yes | Why a failed attempt failed |
+| `task` | object \| null | yes | The task whose rule, form or issue report set it (also a mirrored order's task) |
+| `taskType` | string \| null | yes |  |
+| `by` | string \| null | yes | The person who made the change, or whose action fired the rule |
+
 ### `ssus.units`: Barcoded units on an SSU
 
 The barcoded units (serialized line items, one per physical unit) on any of an SSU's storage units, in any bin, by product then barcode. These are the units a task on the SSU can name (lineItemId on tasks.create / tasks.update).

@@ -8,7 +8,7 @@ A user's permissions are the union of their roles' permission groups (Settings â
 
 See all tasks (not only own)
 
-Capabilities: `ssus.form_record_csv`, `ssus.form_record_pdf`, `ssus.form_record`
+Capabilities: `ssus.form_record_csv`, `ssus.form_record_pdf`, `ssus.form_record`, `ssus.status_history`
 
 ## `tasks:view_my_teams`
 
