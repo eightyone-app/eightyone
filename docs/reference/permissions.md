@@ -202,7 +202,7 @@ Capabilities: `inventory.reorder_suggestions`, `products.labels`, `products.unit
 
 Manage Products, vendors & purchasing
 
-Capabilities: `config.apply`, `line_items.add_units`, `line_items.delete_units`, `line_items.import_units`, `line_items.update_info`, `products.batch_upsert`, `products.unit_settings`
+Capabilities: `config.apply`, `line_items.add_units`, `line_items.delete_units`, `line_items.import_units`, `line_items.units_template`, `line_items.update_info`, `products.batch_upsert`, `products.unit_settings`
 
 ## `inventory:view`
 

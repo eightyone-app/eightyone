@@ -2749,9 +2749,9 @@ Register new units of a product tracked by unit (its code type set) in a storage
 | `id` | string | yes |  |
 | `code` | string | yes |  |
 
-### `line_items.import_units`: Import units from a CSV
+### `line_items.import_units`: Import units from a CSV or Excel file
 
-Add and update a product's units from a CSV (the product tracked by unit). The header row names the columns: "Code" (required), "Storage unit" and "Bin", and one column per field of the product, by its name (any case). A row whose code a unit of this product has updates that unit's information: an empty cell clears the field, a missing column leaves it; its storage unit and bin, when given, must be where it already is. Any other row adds a unit there (bin goods by default), with a stock movement in. A storage unit is written as "Storage site / Storage unit", or by a name only one storage unit has, or by its id. An apostrophe before a cell starting with =, + or @ (a spreadsheet's formula guard) is dropped. All or nothing: with check, nothing is saved and every row's outcome and error is returned; without it, any error refuses the whole file. Codes are unique within the company. Up to 2000 rows. Needs the company's unit_info feature.
+Add and update a product's units from a CSV, or an Excel file (.xlsx, base64-encoded: its first sheet not named "Lists", as line_items.units_template writes it), for a product tracked by unit. The header row names the columns: "Code" (required), "Storage unit" and "Bin", and one column per field of the product, by its name (any case). A row whose code a unit of this product has updates that unit's information: an empty cell clears the field, a missing column leaves it; its storage unit and bin, when given, must be where it already is. Any other row adds a unit there (bin goods by default), with a stock movement in. A storage unit is written as "Storage site / Storage unit", or by a name only one storage unit has, or by its id. An apostrophe before a cell starting with =, + or @ (a spreadsheet's formula guard) is dropped. All or nothing: with check, nothing is saved and every row's outcome and error is returned; without it, any error refuses the whole file. Codes are unique within the company. Up to 2000 rows. In an Excel file, rows are numbered as the spreadsheet shows them, and a cell holding a formula error (#N/A) is an error of its row. Needs the company's unit_info feature.
 
 **REST:** `POST /api/v1/line-items/import-units` · **Permission:** `products:manage` · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** supported · **MCP:** no
 
@@ -2760,7 +2760,8 @@ Add and update a product's units from a CSV (the product tracked by unit). The h
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `productId` | string | yes | Product external id |
-| `csv` | string | yes | The CSV file's text, header row first |
+| `csv` | string |  | The CSV file's text, header row first. Send csv or xlsx |
+| `xlsx` | string |  | The Excel file (.xlsx), base64-encoded. Send csv or xlsx |
 | `check` | boolean |  | Only check the file: nothing is saved |
 
 **Output**
@@ -2772,6 +2773,28 @@ Add and update a product's units from a CSV (the product tracked by unit). The h
 | `updated` | number | yes |  |
 | `unchanged` | number | yes |  |
 | `rows` | object[] | yes |  |
+
+### `line_items.units_template`: A product's units as an Excel file
+
+An Excel file (.xlsx) of one product's units for line_items.import_units: the columns "Code", "Storage unit", "Bin" and one per field of the product, typed (dates, numbers, text), with the company's storage units, the bins and each list field's choices as dropdowns, hover help on every column, and a row per unit, by code. Edited or with rows added, and saved as CSV, it uploads as is; an unchanged row changes nothing. A product with more units than an upload takes (2000) gets the columns only: units says how many rows the file holds, total how many units the product has. The file comes base64-encoded. Needs the company's unit_info feature and the product tracked by unit.
+
+**REST:** `GET /api/v1/products/:productId/units-template` · **Permission:** `products:manage` · **Effect:** read · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `productId` | string | yes | Product external id |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `filename` | string | yes |  |
+| `contentType` | string | yes | Always application/vnd.openxmlformats-officedocument.spreadsheetml.sheet |
+| `base64` | string | yes | The file's bytes, base64-encoded |
+| `units` | integer | yes | Units in the file: 0 when the product has more than an upload takes |
+| `total` | integer | yes | The product's units |
 
 ### `line_items.delete_units`: Delete units
 
@@ -6445,7 +6468,7 @@ Capabilities: `inventory.reorder_suggestions`, `products.labels`, `products.unit
 
 Manage Products, vendors & purchasing
 
-Capabilities: `config.apply`, `line_items.add_units`, `line_items.delete_units`, `line_items.import_units`, `line_items.update_info`, `products.batch_upsert`, `products.unit_settings`
+Capabilities: `config.apply`, `line_items.add_units`, `line_items.delete_units`, `line_items.import_units`, `line_items.units_template`, `line_items.update_info`, `products.batch_upsert`, `products.unit_settings`
 
 ## `inventory:view`
 

@@ -25019,8 +25019,8 @@
     "/api/v1/line-items/import-units": {
       "post": {
         "operationId": "line_items.import_units",
-        "summary": "Import units from a CSV",
-        "description": "Add and update a product's units from a CSV (the product tracked by unit). The header row names the columns: \"Code\" (required), \"Storage unit\" and \"Bin\", and one column per field of the product, by its name (any case). A row whose code a unit of this product has updates that unit's information: an empty cell clears the field, a missing column leaves it; its storage unit and bin, when given, must be where it already is. Any other row adds a unit there (bin goods by default), with a stock movement in. A storage unit is written as \"Storage site / Storage unit\", or by a name only one storage unit has, or by its id. An apostrophe before a cell starting with =, + or @ (a spreadsheet's formula guard) is dropped. All or nothing: with check, nothing is saved and every row's outcome and error is returned; without it, any error refuses the whole file. Codes are unique within the company. Up to 2000 rows. Needs the company's unit_info feature.\n\nPermission: `products:manage`.",
+        "summary": "Import units from a CSV or Excel file",
+        "description": "Add and update a product's units from a CSV, or an Excel file (.xlsx, base64-encoded: its first sheet not named \"Lists\", as line_items.units_template writes it), for a product tracked by unit. The header row names the columns: \"Code\" (required), \"Storage unit\" and \"Bin\", and one column per field of the product, by its name (any case). A row whose code a unit of this product has updates that unit's information: an empty cell clears the field, a missing column leaves it; its storage unit and bin, when given, must be where it already is. Any other row adds a unit there (bin goods by default), with a stock movement in. A storage unit is written as \"Storage site / Storage unit\", or by a name only one storage unit has, or by its id. An apostrophe before a cell starting with =, + or @ (a spreadsheet's formula guard) is dropped. All or nothing: with check, nothing is saved and every row's outcome and error is returned; without it, any error refuses the whole file. Codes are unique within the company. Up to 2000 rows. In an Excel file, rows are numbered as the spreadsheet shows them, and a cell holding a formula error (#N/A) is an error of its row. Needs the company's unit_info feature.\n\nPermission: `products:manage`.",
         "tags": [
           "Products"
         ],
@@ -25050,10 +25050,16 @@
                     "description": "Product external id"
                   },
                   "csv": {
+                    "description": "The CSV file's text, header row first. Send csv or xlsx",
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000000,
-                    "description": "The CSV file's text, header row first"
+                    "maxLength": 2000000
+                  },
+                  "xlsx": {
+                    "description": "The Excel file (.xlsx), base64-encoded. Send csv or xlsx",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000000
                   },
                   "check": {
                     "default": false,
@@ -25062,8 +25068,7 @@
                   }
                 },
                 "required": [
-                  "productId",
-                  "csv"
+                  "productId"
                 ],
                 "additionalProperties": false
               }
@@ -29819,6 +29824,147 @@
         },
         "x-eightyone-capability": "products.units",
         "x-eightyone-permission": "products:view",
+        "x-eightyone-effect": "read",
+        "x-eightyone-idempotent": false,
+        "x-eightyone-dry-run": "n/a"
+      }
+    },
+    "/api/v1/products/{productId}/units-template": {
+      "get": {
+        "operationId": "line_items.units_template",
+        "summary": "A product's units as an Excel file",
+        "description": "An Excel file (.xlsx) of one product's units for line_items.import_units: the columns \"Code\", \"Storage unit\", \"Bin\" and one per field of the product, typed (dates, numbers, text), with the company's storage units, the bins and each list field's choices as dropdowns, hover help on every column, and a row per unit, by code. Edited or with rows added, and saved as CSV, it uploads as is; an unchanged row changes nothing. A product with more units than an upload takes (2000) gets the columns only: units says how many rows the file holds, total how many units the product has. The file comes base64-encoded. Needs the company's unit_info feature and the product tracked by unit.\n\nPermission: `products:manage`.",
+        "tags": [
+          "Products"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Product external id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "filename": {
+                      "type": "string"
+                    },
+                    "contentType": {
+                      "type": "string",
+                      "description": "Always application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    },
+                    "base64": {
+                      "type": "string",
+                      "description": "The file's bytes, base64-encoded"
+                    },
+                    "units": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Units in the file: 0 when the product has more than an upload takes"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The product's units"
+                    }
+                  },
+                  "required": [
+                    "filename",
+                    "contentType",
+                    "base64",
+                    "units",
+                    "total"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (problem `invalid_input` lists the fields)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (problem `missing_permission`), or the key's company doesn't match",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (e.g. an Idempotency-Key still in progress)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable (e.g. `dry_run_unsupported`, `idempotency_key_reused`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-eightyone-capability": "line_items.units_template",
+        "x-eightyone-permission": "products:manage",
         "x-eightyone-effect": "read",
         "x-eightyone-idempotent": false,
         "x-eightyone-dry-run": "n/a"
