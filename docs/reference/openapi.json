@@ -6400,6 +6400,11 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                                      },
+                                      "subtasks": {
+                                        "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine. Checked against the saved sub-task forms, not the spec",
+                                        "type": "boolean",
+                                        "const": true
                                       }
                                     },
                                     "required": [
@@ -9001,6 +9006,11 @@
                                       "type": "string",
                                       "minLength": 1,
                                       "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                                    },
+                                    "subtasks": {
+                                      "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine. Checked against the saved sub-task forms, not the spec",
+                                      "type": "boolean",
+                                      "const": true
                                     }
                                   },
                                   "required": [
@@ -11421,6 +11431,11 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                                      },
+                                      "subtasks": {
+                                        "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine. Checked against the saved sub-task forms, not the spec",
+                                        "type": "boolean",
+                                        "const": true
                                       }
                                     },
                                     "required": [
@@ -14032,6 +14047,11 @@
                                         "type": "string",
                                         "minLength": 1,
                                         "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                                      },
+                                      "subtasks": {
+                                        "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine. Checked against the saved sub-task forms, not the spec",
+                                        "type": "boolean",
+                                        "const": true
                                       }
                                     },
                                     "required": [
@@ -17740,6 +17760,11 @@
                               "type": "string",
                               "minLength": 1,
                               "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                            },
+                            "subtasks": {
+                              "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine",
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -17850,6 +17875,11 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                              },
+                              "subtasks": {
+                                "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine",
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -17969,7 +17999,7 @@
       "get": {
         "operationId": "flows.get",
         "summary": "Get a flow",
-        "description": "One flow: its task types on the canvas (with positions and whether each takes the triggering task's assignees) and its arrows (when a task of `from` reaches `onStatus`, including being created in it, a task of `to` is created; with waitsForTrigger that task is blocked until the `from` task is done; with ifAnswer only when the `from` task's submitted form gives that answer). Task types by name.\n\nPermission: `flows:view`.",
+        "description": "One flow: its task types on the canvas (with positions and whether each takes the triggering task's assignees) and its arrows (when a task of `from` reaches `onStatus`, including being created in it, a task of `to` is created; with waitsForTrigger that task is blocked until the `from` task is done; with ifAnswer only when the `from` task's submitted form gives that answer, or with ifAnswer.subtasks once for each of its sub-tasks whose submitted form gives it, on that sub-task's machine). Task types by name.\n\nPermission: `flows:view`.",
         "tags": [
           "Flows"
         ],
@@ -18062,6 +18092,11 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                              },
+                              "subtasks": {
+                                "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine",
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -18311,6 +18346,11 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                                },
+                                "subtasks": {
+                                  "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine",
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -18423,6 +18463,11 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                                },
+                                "subtasks": {
+                                  "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine",
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -18487,6 +18532,11 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                                },
+                                "subtasks": {
+                                  "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine",
+                                  "type": "boolean",
+                                  "const": true
                                 }
                               },
                               "required": [
@@ -18593,6 +18643,11 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "description": "The answer, as the form stores it: a select's option title, a tag chooser's option id, true or false for a checkbox"
+                              },
+                              "subtasks": {
+                                "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine",
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [

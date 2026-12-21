@@ -1620,6 +1620,11 @@
                       "type": "string",
                       "minLength": 1,
                       "description": "The answer as the form stores it: a select's choice title, a tag_chooser option id, \"true\" / \"false\" for a checkbox or ssu_status"
+                    },
+                    "subtasks": {
+                      "description": "The field is on the `from` type's sub-task form: the arrow creates one task for each sub-task whose submitted form gives this answer, on that sub-task's machine. Checked against the saved sub-task forms, not the spec",
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
