@@ -539,6 +539,27 @@ The technician scans (or, for a damaged label, types) the barcode of the unit in
 | `expected` | object | yes | The unit the task names (before a retarget) |
 | `unitVerifiedAt` | string (date-time) \| null | yes |  |
 
+### `mobile.search`: Search from the mobile app
+
+The mobile app's search: tasks on any date by title, details, id (ours or the company's own), SSU, site, client, person or unit barcode, then SSUs by name or id. Tasks follow the phone's rules: only those the user may see, and work not dispatched yet only with 'View pre-active tasks'. An exact id first, then open work before finished. A term under 2 characters finds nothing.
+
+**Permission:** any member of the company · **Effect:** read · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `term` | string | yes | What to search for (2 to 100 characters) |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `tasks` | object[] | yes | The best 25 |
+| `moreTasks` | boolean | yes | More tasks match than are returned |
+| `ssus` | object[] | yes | The best 10 |
+| `moreSsus` | boolean | yes | More SSUs match than are returned |
+
 ### `tasks.voice_upload_url`: Get an upload URL for a voice recording
 
 A short-lived URL to upload one push-to-talk recording on a task. PUT the audio to it with the same Content-Type and exactly sizeBytes bytes, then call tasks.voice_confirm with the same input. Every recording carries the worker's consent to being recorded, as the phone showed it.
