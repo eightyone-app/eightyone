@@ -6299,7 +6299,7 @@ Capabilities: `ssus.form_record_csv`, `ssus.form_record_pdf`, `ssus.form_record`
 
 ## `tasks:view_my_teams`
 
-See tasks for my teams
+See tasks for my teams, once they are ready or assigned
 
 ## `tasks:view_pre_active`
 
