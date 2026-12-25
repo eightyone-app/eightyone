@@ -929,6 +929,19 @@
               }
             ]
           },
+          "readyBeforeDueHours": {
+            "description": "Hold a recurring type's next task back: it starts open, which the team doesn't see, and becomes ready this many hours before it is due. Shorter than recurrenceHours; null = the next task isn't held back",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "ssuStatusOnOpen": {
             "description": "SSU status set when a task of this type opens",
             "anyOf": [

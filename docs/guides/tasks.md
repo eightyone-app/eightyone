@@ -16,7 +16,7 @@ A task type defines a kind of work:
 - **Automation:**
   - the machine status it sets when a task opens or completes;
   - **flows** (when a task of this type reaches a status, create a task of another type);
-  - recurrence (time-based preventive maintenance).
+  - recurrence (time-based preventive maintenance). The next task can be held back: it stays `open` and becomes `ready` a set time before it is due.
 
 ## Statuses
 

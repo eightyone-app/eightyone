@@ -21,6 +21,7 @@ A maintenance **task type** per kind of service, for example "Laser monthly serv
 | **Usage** | `machineData[].meters` (manual) or a counter signal with `isMeter: true`, plus a `conditionRules` entry with `mode: "meter_delta"` | Every 1000 strokes, every 250 run hours |
 | **Condition** | `machineData[].signals` plus a `conditionRules` entry with `operator` `gt` or `lt` and a `threshold` | Spindle temperature above 80 °C |
 
+- With a long recurrence, set `readyBeforeDueHours` (shorter than `recurrenceHours`): the next task stays open, which the team doesn't see, and becomes ready that long before it is due. Ask how much notice the team wants.
 - Rules name a task type and a cooldown.
 - A rule never stacks tasks: while its task is open, it doesn't open another.
 - Ask the user for the intervals and limits. Don't invent them: they come from the machine's manual or the plant's practice.
