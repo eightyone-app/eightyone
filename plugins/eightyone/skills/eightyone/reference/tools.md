@@ -57,7 +57,7 @@ Every tool acts as the connected user, in one company, with that user's permissi
 - **`products_units`**: The units (line items) of one product with the information the product defines for them (unitFields), and where each one is, by code. code: only the unit(s) with that code. Needs the company's unit_info feature.
 - **`purchase_orders_list`**: Purchase orders (purchase requests): vendor, status, and each line's product, quantity ordered and received. Quantities only: EightyOne holds no prices.
 - **`purchase_orders_receive`** (changes data): Book what arrived: per PO line, the quantity and the storage unit it goes to (with the lot for lot-tracked products). An inspection plan for the product or vendor puts it in quarantine and opens an inspection task. Can't receive more than ordered. Needs 'Receive inventory'. Preview it first.
-- **`scan_resolve`**: What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', the machine's tasks as My Station shows them in the app, only tasks you may see otherwise) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates.
+- **`scan_resolve`**: What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', the machine's tasks as My Station shows them in the app, only tasks you may see otherwise) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates. Without Inventory in the company's plan, storage units, products and units read as 'notFound'.
 - **`shipments_cancel`** (changes data): Cancel a shipment that hasn't shipped. Nothing moves: a draft holds no stock. Needs 'Manage inventory'.
 - **`shipments_create`** (changes data): Draft a shipment to a customer: per line the SKU, quantity and the storage unit it ships from (and the lot for lot-tracked products). Nothing leaves stock until shipments_ship. Factories only. Needs 'Manage inventory'.
 - **`shipments_get`**: A shipment with its lines.
@@ -98,6 +98,7 @@ Not listed as tools, to keep the list short. Find them with `capabilities_search
 - `accounting.test`: Test the books connection
 - `data_packages.get`: Get a data package
 - `data_packages.list`: List data packages
+- `entitlements.get`: What the company's plan includes
 - `external_refs.list`: List external ids
 - `guidance.list`: List company guidance for agents
 - `handoffs.get`: Get a handoff

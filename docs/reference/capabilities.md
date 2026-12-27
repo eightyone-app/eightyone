@@ -34,7 +34,7 @@ Every EightyOne company you belong to, and which one this connection works in. A
 
 **REST:** `GET /api/v1/me/companies` · **Permission:** any member of the company · **Effect:** read · **MCP:** tool `me_companies`
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -44,6 +44,67 @@ Every EightyOne company you belong to, and which one this connection works in. A
 | `current` | boolean | yes | The company this connection works in |
 | `mcpUrl` | string \| null | yes | This company's MCP server URL (null if MCP isn't set up) |
 | `apiKeysUrl` | string \| null | yes | Where to create an API key for this company |
+
+### `entitlements.get`: What the company's plan includes
+
+The product segments this company holds: a tier (Flows, Inventory Management, Field Service, Full Production Suite, Full Suite) and any add-ons (Connected Companies, which no tier includes). Also the modules they include, and the modules it lacks with the segment that includes each. A feature in a locked module isn't part of the company's plan: say so rather than retry.
+
+**REST:** `GET /api/v1/entitlements` · **Permission:** any member of the company · **Effect:** read · **MCP:** via `capabilities_call`
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `segments` | object[] | yes | The segments the company holds now |
+| `modules` | object[] | yes | What the company may use: core plus every module of its segments |
+| `locked` | object[] | yes | What it lacks, each with the segment that includes it |
+
+### `upgrade_requests.request`: Ask EightyOne for an upgrade
+
+A company admin asks for the segment that includes a module the plan lacks (the one its upgrade page names). EightyOne staff are emailed the first time; asking again while the request is open only counts it. Refused when the plan already includes the module.
+
+**Permission:** `permissions:manage` · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `module` | `flows` \| `inventory` \| `field_service` \| `production` \| `maintenance` \| `quality` \| `connected_companies` | yes | The locked module wanted |
+| `source` | string |  | Where it was asked: the screen or module of the upgrade page |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `segment` | `flows` \| `inventory_management` \| `field_service` \| `full_production_suite` \| `full_suite` \| `connected_companies` | yes |  |
+| `segmentName` | string | yes |  |
+| `module` | `flows` \| `inventory` \| `field_service` \| `production` \| `maintenance` \| `quality` \| `connected_companies` | yes |  |
+| `moduleName` | string | yes |  |
+| `status` | `new` \| `contacted` \| `won` \| `declined` | yes |  |
+| `requestCount` | integer | yes |  |
+| `firstRequestedAt` | string | yes | When the company first asked (ISO 8601) |
+| `lastRequestedAt` | string | yes |  |
+
+### `upgrade_requests.list`: The company's open upgrade requests
+
+The upgrade requests this company has open (not yet won or declined): which segment, for which module, and when it first asked. An upgrade page uses it to say the company already asked.
+
+**Permission:** any member of the company · **Effect:** read · **MCP:** no
+
+**Output:** `{ data }`, each item in data:
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `segment` | `flows` \| `inventory_management` \| `field_service` \| `full_production_suite` \| `full_suite` \| `connected_companies` | yes |  |
+| `segmentName` | string | yes |  |
+| `module` | `flows` \| `inventory` \| `field_service` \| `production` \| `maintenance` \| `quality` \| `connected_companies` | yes |  |
+| `moduleName` | string | yes |  |
+| `status` | `new` \| `contacted` \| `won` \| `declined` | yes |  |
+| `requestCount` | integer | yes |  |
+| `firstRequestedAt` | string | yes | When the company first asked (ISO 8601) |
+| `lastRequestedAt` | string | yes |  |
 
 ## Guides
 
@@ -74,7 +135,7 @@ What the company's administrators tell every AI agent: company-wide guidance and
 
 **REST:** `GET /api/v1/guidance` · **Permission:** any member of the company · **Effect:** read · **MCP:** via `capabilities_call`
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -149,7 +210,7 @@ Tasks, newest first. Everything in EightyOne is a task (work-order operations, m
 | `assigneeId` | integer |  | Personnel id: only tasks this person is on |
 | `includeCompleted` | boolean \| `true` \| `false` |  | Include done and declined tasks |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -194,7 +255,7 @@ One page of the dashboard tasks table: every task you can see (done included), n
 | `filter` | object |  |  |
 | `dateRange` | object |  | Only tasks whose start–end overlaps [from, to) (the calendar) |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -626,7 +687,7 @@ The push-to-talk recordings sent on a task, oldest first, each with a URL to pla
 | --- | --- | --- | --- |
 | `taskId` | string | yes | The task's id |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, fills }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -663,7 +724,7 @@ Tasks workers reported on by voice (push-to-talk), latest recording first: each 
 | `from` | string (date-time) \| string (date) |  | Tasks with a recording made at or after this time |
 | `to` | string (date-time) \| string (date) |  | Tasks with a recording made before this time |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -687,7 +748,7 @@ The company's task types: the templates every task is created from (work orders'
 | `limit` | integer |  | Page size (1–100, default 50) |
 | `offset` | integer |  | Rows to skip |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -751,7 +812,7 @@ The company's teams, alphabetically, with their members' personnel ids. A task b
 
 **REST:** `GET /api/v1/teams` · **Permission:** any member of the company · **Effect:** read · **MCP:** via `capabilities_call`
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -841,7 +902,7 @@ The company's people, by name: their personnel id (the id tasks' assignees, team
 | `offset` | integer |  | Rows to skip |
 | `includeInactive` | boolean \| `true` \| `false` |  | Include deactivated people |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -900,7 +961,7 @@ The company's clients (the customers whose sites and SSUs work happens at), newe
 | `search` | string |  | Case-insensitive name contains |
 | `isActive` | boolean \| `true` \| `false` |  |  |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1042,7 +1103,7 @@ The company's SSUs (sub-site units: machines, assets, locations within a site), 
 | `limit` | integer |  | Page size (1–100, default 50) |
 | `offset` | integer |  | Rows to skip |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1184,7 +1245,7 @@ Every submitted form filled in on an SSU (machine) in a window, with every answe
 | `limit` | integer |  | Page size (1–100, default 50) |
 | `offset` | integer |  | Rows to skip |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination, ssu, from, to }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1267,7 +1328,7 @@ Every status change of an SSU (machine), newest first, with what caused it: the 
 | `limit` | integer |  | Page size (1–100, default 50) |
 | `offset` | integer |  | Rows to skip |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination, ssu, from, to }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1351,7 +1412,7 @@ Everything that happened to one barcoded unit: where it is now, the tasks that n
 
 ### `scan.resolve`: Resolve a scanned code
 
-What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', the machine's tasks as My Station shows them in the app, only tasks you may see otherwise) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates.
+What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', the machine's tasks as My Station shows them in the app, only tasks you may see otherwise) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates. Without Inventory in the company's plan, storage units, products and units read as 'notFound'.
 
 **REST:** `GET /api/v1/scan/resolve` · **Permission:** any member of the company · **Effect:** read · **MCP:** tool `scan_resolve`
 
@@ -1411,7 +1472,7 @@ One page of the dashboard's Transfers list: transfers (a stock transaction group
 | `search` | string |  | Matches the transfer's id or name, locations, task, items |
 | `today` | object |  | The viewer's local day, for the 'today' count |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination, stats }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1431,7 +1492,7 @@ The stock movement ledger (consumption, receipts, transfers, shipments), newest 
 | `to` | string (date-time) |  | Movements before this time |
 | `limit` | integer |  |  |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1466,7 +1527,7 @@ Goods on hand per product and storage site (up to 2000 rows), by the same rule r
 | `sku` | string |  | Product SKU (case-insensitive) |
 | `storageSiteId` | string |  | Storage site external id |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1485,7 +1546,7 @@ Products below their minimum or at their dynamic reorder point (lead time × mea
 
 **REST:** `GET /api/v1/inventory/reorder-suggestions` · **Permission:** `products:view` · **Effect:** read · **MCP:** tool `inventory_reorder_suggestions`
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1512,7 +1573,7 @@ Where stock sits: each storage unit (shelf, rack, bay, dock…) with its storage
 | --- | --- | --- | --- |
 | `storageSiteId` | string |  | Storage site external id |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1603,7 +1664,7 @@ Purchase orders (purchase requests): vendor, status, and each line's product, qu
 | --- | --- | --- | --- |
 | `status` | string |  | e.g. open, partially_received, received |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1644,7 +1705,7 @@ A factory's customers, who shipments go to: name, reference and ship-to address.
 
 **REST:** `GET /api/v1/customers` · **Permission:** `inventory:view` · **Effect:** read · **MCP:** tool `customers_list`
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1666,7 +1727,7 @@ Shipments to customers, newest first: draft (being prepared), shipped or cancell
 | --- | --- | --- | --- |
 | `status` | `draft` \| `shipped` \| `cancelled` |  |  |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1806,7 +1867,7 @@ Cycle counts, newest first: which storage unit, status (draft, in_progress, comp
 | --- | --- | --- | --- |
 | `status` | `draft` \| `in_progress` \| `completed` \| `reconciled` |  |  |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2180,7 +2241,7 @@ The company's work orders, newest first, optionally by status. Use for ERP pull-
 | --- | --- | --- | --- |
 | `status` | `draft` \| `released` \| `in_progress` \| `completed` \| `closed` \| `cancelled` |  |  |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2367,7 +2428,7 @@ The company's on-prem MES connectors and their health: last heartbeat, last comp
 
 **REST:** `GET /api/v1/mes-connectors` · **Permission:** `production:view` · **Effect:** read · **MCP:** tool `mes_connectors_list`
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2397,7 +2458,7 @@ The company's webhook subscriptions.
 | `offset` | integer |  | Rows to skip |
 | `isActive` | boolean \| `true` \| `false` |  |  |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2542,7 +2603,7 @@ Recent deliveries of one webhook with their status, response and timing.
 | `status` | `pending` \| `success` \| `failed` \| `retrying` |  |  |
 | `eventType` | `task.status_changed` \| `task.created` \| `task.subtask_status_changed` \| `client.created` \| `work_order.released` \| `work_order.completed` \| `downtime.started` \| `downtime.ended` \| `lot.created` \| `stock.reorder_triggered` \| `handoff.received` \| `handoff.status_changed` \| `handoff.declined` \| `handoff.deleted` \| `partner_delivery.incoming` \| `partner_delivery.received` \| `partner_delivery.shortfall` \| `data_package.received` |  |  |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2935,7 +2996,7 @@ Time each machine (SSU) spent stopped (DOWN, CHANGEOVER or MAINTENANCE) in the w
 | `from` | string (date-time) \| string (date) |  | Window start (ISO 8601). Default: 30 days before `to` |
 | `to` | string (date-time) \| string (date) |  | Window end, exclusive (ISO 8601). Default: now |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ range, data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2959,7 +3020,7 @@ Per machine: failures (entries into DOWN), mean time to repair and mean time bet
 | `from` | string (date-time) \| string (date) |  | Window start (ISO 8601). Default: 30 days before `to` |
 | `to` | string (date-time) \| string (date) |  | Window end, exclusive (ISO 8601). Default: now |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ range, data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2982,7 +3043,7 @@ Overall equipment effectiveness per machine: availability × performance × qual
 | `from` | string (date-time) \| string (date) |  | Window start (ISO 8601). Default: 30 days before `to` |
 | `to` | string (date-time) \| string (date) |  | Window end, exclusive (ISO 8601). Default: now |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ range, data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3016,7 +3077,7 @@ What breaks most: completed failure-coded tasks grouped by problem code, most fr
 | `from` | string (date-time) \| string (date) |  | Window start (ISO 8601). Default: 30 days before `to` |
 | `to` | string (date-time) \| string (date) |  | Window end, exclusive (ISO 8601). Default: now |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ range, data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3044,7 +3105,7 @@ Individual downtime events (newest first, up to 500): when each machine stopped,
 | `unclassifiedOnly` | boolean \| `true` \| `false` |  |  |
 | `openOnly` | boolean \| `true` \| `false` |  | Only machines still stopped |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3152,7 +3213,7 @@ Recorded stoppages per machine in a window (default: the last 30 days), most sto
 | `from` | string (date-time) \| string (date) |  | Window start (ISO 8601). Default: 30 days before `to` |
 | `to` | string (date-time) \| string (date) |  | Window end, exclusive (ISO 8601). Default: now |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ range, data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3176,7 +3237,7 @@ The company's reason codes: why machines stop (downtime), failure problem / caus
 | --- | --- | --- | --- |
 | `kind` | `downtime` \| `failure_problem` \| `failure_cause` \| `failure_remedy` \| `scrap` \| `adjustment` |  |  |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3199,7 +3260,7 @@ Usage meters on machines (run hours, strokes, cycles…) and their current readi
 | --- | --- | --- | --- |
 | `ssuId` | string |  | SSU external id |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3702,7 +3763,7 @@ The company's links to outside systems, newest first. Filter by system, external
 | `limit` | integer |  | Page size (1–100, default 50) |
 | `offset` | integer |  | Rows to skip |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3767,7 +3828,7 @@ The accounting systems EightyOne connects to (QuickBooks, Xero, Accurants), whic
 
 **REST:** `GET /api/v1/accounting/providers` · **Permission:** `settings:view` · **Effect:** read · **MCP:** via `capabilities_call`
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, connection }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3816,7 +3877,7 @@ Disconnect the accounting system: its tokens are erased and nothing more is sent
 
 ### `accounting.sync`: Import from the books
 
-Import customers (a factory's customers, a service company's clients), vendors and products from the connected books, by name, SKU and quantity: no prices. Linked records are updated; one with the same name or SKU is linked instead of duplicated. A new tracked product starts with the books' quantity on hand in the default storage.
+Import customers (a factory's customers, a service company's clients), vendors and products from the connected books, by name, SKU and quantity: no prices. Linked records are updated; one with the same name or SKU is linked instead of duplicated. A new tracked product starts with the books' quantity on hand in the default storage. Each part needs its module in the plan: vendors, products and a factory's customers Inventory, a service company's clients Field Service; by default the parts outside the plan are skipped.
 
 **REST:** `POST /api/v1/accounting/sync` · **Permission:** `settings:manage` · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** not supported · **MCP:** no
 
@@ -3900,7 +3961,7 @@ Estimates, invoices and purchase orders EightyOne asked the books for, newest fi
 | `limit` | integer |  | Page size (1–100, default 50) |
 | `offset` | integer |  | Rows to skip |
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data, pagination }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -3958,7 +4019,7 @@ Every person in the company with API keys or connected agent apps (OAuth clients
 
 **REST:** `GET /api/v1/access` · **Permission:** `permissions:manage` · **Effect:** read · **MCP:** no
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -4033,7 +4094,7 @@ The company's flows: automations that create the next task when a task reaches a
 
 **REST:** `GET /api/v1/flows` · **Permission:** `flows:view` · **Effect:** read · **MCP:** tool `flows_list`
 
-**Output:** `{ data, pagination }`, each item:
+**Output:** `{ data }`, each item in data:
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |

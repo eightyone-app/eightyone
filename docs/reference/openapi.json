@@ -2311,7 +2311,7 @@
       "post": {
         "operationId": "accounting.sync",
         "summary": "Import from the books",
-        "description": "Import customers (a factory's customers, a service company's clients), vendors and products from the connected books, by name, SKU and quantity: no prices. Linked records are updated; one with the same name or SKU is linked instead of duplicated. A new tracked product starts with the books' quantity on hand in the default storage.\n\nPermission: `settings:manage`.",
+        "description": "Import customers (a factory's customers, a service company's clients), vendors and products from the connected books, by name, SKU and quantity: no prices. Linked records are updated; one with the same name or SKU is linked instead of duplicated. A new tracked product starts with the books' quantity on hand in the default storage. Each part needs its module in the plan: vendors, products and a factory's customers Inventory, a service company's clients Field Service; by default the parts outside the plan are skipped.\n\nPermission: `settings:manage`.",
         "tags": [
           "Accounting"
         ],
@@ -12350,7 +12350,7 @@
                             }
                           },
                           "blocked": {
-                            "description": "Set when you lack the permission for this change",
+                            "description": "Set when you lack the permission for this change, or the plan lacks its module",
                             "type": "string"
                           }
                         },
@@ -16645,6 +16645,260 @@
           }
         },
         "x-eightyone-capability": "downtime_events.summary",
+        "x-eightyone-permission": "member",
+        "x-eightyone-effect": "read",
+        "x-eightyone-idempotent": false,
+        "x-eightyone-dry-run": "n/a"
+      }
+    },
+    "/api/v1/entitlements": {
+      "get": {
+        "operationId": "entitlements.get",
+        "summary": "What the company's plan includes",
+        "description": "The product segments this company holds: a tier (Flows, Inventory Management, Field Service, Full Production Suite, Full Suite) and any add-ons (Connected Companies, which no tier includes). Also the modules they include, and the modules it lacks with the segment that includes each. A feature in a locked module isn't part of the company's plan: say so rather than retry.\n\nPermission: `member`.",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "segments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "segment": {
+                            "type": "string",
+                            "enum": [
+                              "flows",
+                              "inventory_management",
+                              "field_service",
+                              "full_production_suite",
+                              "full_suite",
+                              "connected_companies"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "tier",
+                              "add_on"
+                            ],
+                            "description": "A tier, or an add-on any tier may add"
+                          },
+                          "expiresAt": {
+                            "description": "When a trial ends (ISO 8601); null when it doesn't",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "segment",
+                          "name",
+                          "kind",
+                          "expiresAt"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The segments the company holds now"
+                    },
+                    "modules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "module": {
+                            "type": "string",
+                            "enum": [
+                              "core",
+                              "flows",
+                              "inventory",
+                              "field_service",
+                              "production",
+                              "maintenance",
+                              "quality",
+                              "connected_companies"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "module",
+                          "name",
+                          "description"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "What the company may use: core plus every module of its segments"
+                    },
+                    "locked": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "module": {
+                            "type": "string",
+                            "enum": [
+                              "core",
+                              "flows",
+                              "inventory",
+                              "field_service",
+                              "production",
+                              "maintenance",
+                              "quality",
+                              "connected_companies"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "What the module holds, in a sentence, for an upgrade page"
+                          },
+                          "upgradeTo": {
+                            "type": "object",
+                            "properties": {
+                              "segment": {
+                                "type": "string",
+                                "enum": [
+                                  "flows",
+                                  "inventory_management",
+                                  "field_service",
+                                  "full_production_suite",
+                                  "full_suite",
+                                  "connected_companies"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "tier",
+                                  "add_on"
+                                ],
+                                "description": "A tier, or an add-on any tier may add"
+                              }
+                            },
+                            "required": [
+                              "segment",
+                              "name",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "module",
+                          "name",
+                          "description",
+                          "upgradeTo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "What it lacks, each with the segment that includes it"
+                    }
+                  },
+                  "required": [
+                    "segments",
+                    "modules",
+                    "locked"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (problem `invalid_input` lists the fields)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (problem `missing_permission`), or the key's company doesn't match",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (e.g. an Idempotency-Key still in progress)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable (e.g. `dry_run_unsupported`, `idempotency_key_reused`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-eightyone-capability": "entitlements.get",
         "x-eightyone-permission": "member",
         "x-eightyone-effect": "read",
         "x-eightyone-idempotent": false,
@@ -31083,7 +31337,7 @@
       "get": {
         "operationId": "scan.resolve",
         "summary": "Resolve a scanned code",
-        "description": "What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', the machine's tasks as My Station shows them in the app, only tasks you may see otherwise) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates.\n\nPermission: `member`.",
+        "description": "What a scanned or typed code is: a machine (SSU), a storage unit, a product or a barcoded unit, read from our label links (/q/<kind>/<id>), a machine's issue QR, GS1 (GTIN, serial) or a plain code (unit barcode, SKU, vendor code, external id). Returns what you may see of it (stock with 'View inventory', vendor codes with 'View products', the machine's tasks as My Station shows them in the app, only tasks you may see otherwise) and the one action the mobile app offers: creating a task on a machine, or an inventory task, when you may create one. Several matches: kind 'multiple' with the candidates. Without Inventory in the company's plan, storage units, products and units read as 'notFound'.\n\nPermission: `member`.",
         "tags": [
           "Inventory"
         ],

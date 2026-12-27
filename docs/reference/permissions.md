@@ -148,7 +148,7 @@ View Permission groups
 
 Manage Permission groups (Manage makes an administrator)
 
-Capabilities: `access.block_agent`, `access.list`, `access.revoke_key`, `access.unblock_agent`, `config.apply`
+Capabilities: `access.block_agent`, `access.list`, `access.revoke_key`, `access.unblock_agent`, `config.apply`, `upgrade_requests.request`
 
 ## `settings:view`
 

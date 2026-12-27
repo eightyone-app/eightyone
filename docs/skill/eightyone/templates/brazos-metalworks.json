@@ -1,7 +1,7 @@
 {
   "version": 1,
   "settings": {
-    "mobileColor": "#2A3D45",
+    "mobileColor": "#1F4E79",
     "polygonRadius": 100,
     "dueDateReminderDays": 0,
     "subcontractorExpirationReminderDays": 30,
