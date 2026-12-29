@@ -886,6 +886,69 @@
             "description": "Moves stock (from / to storage, bin, products)",
             "type": "boolean"
           },
+          "conversion": {
+            "description": "On an inventory type: its tasks turn these items into others when done. [] = moves stock instead",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out"
+                  ],
+                  "description": "in: used up; out: made"
+                },
+                "product": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "description": "SKU of the item"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000,
+                  "description": "Default amount; a task can have its own"
+                },
+                "choice": {
+                  "description": "Items in with the same number are alternatives: any of these",
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "storageUnit": {
+                  "description": "Taken from, or put in: \"<site or warehouse> / <storage unit>\"",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bin": {
+                  "description": "Default goods",
+                  "type": "string",
+                  "enum": [
+                    "goods",
+                    "bads"
+                  ]
+                }
+              },
+              "required": [
+                "side",
+                "product",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
           "isDataRequest": {
             "description": "Asks a partner company for data",
             "type": "boolean"

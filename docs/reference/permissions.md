@@ -220,7 +220,7 @@ Capabilities: `config.apply`, `inventory_counts.create`, `inventory_counts.final
 
 Adjust inventory (post counts)
 
-Capabilities: `inventory_counts.reconcile`
+Capabilities: `inventory_counts.reconcile`, `tasks.reverse_conversion`
 
 ## `inventory:receive`
 

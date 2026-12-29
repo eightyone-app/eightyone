@@ -330,6 +330,7 @@ Create a task of a task type, exactly as the dashboard does: the type's defaults
 | `toVendorId` | integer |  |  |
 | `assigneeIds` | integer[] |  | Personnel ids |
 | `incompleteReason` | string |  | Required when status is 'incomplete' |
+| `conversion` | object |  | For a conversion type (isConversion): this task's own amounts and storage units, instead of the type's |
 | `after` | object |  | Link the new task to an existing one: dependency (it waits for that task) or follow |
 
 **Output**
@@ -363,7 +364,7 @@ Create a task of a task type, exactly as the dashboard does: the type's defaults
 
 ### `tasks.update`: Update a task
 
-Change a task, with the dashboard's rules: status changes need 'Change task status from mobile' (assignees may still complete their own work), reassigning needs 'Reassign tasks', blocked tasks can't progress, producing tasks complete with goodQuantity / scrapQuantity (counts during the run: tasks_record_counts), maintenance types may need failure codes (problemCodeId, causeCodeId, remedyCodeId) to complete, 'incomplete' needs a reason and can create a follow-up (createFollowUp), 'declined' needs a reason. Closing a bulk task closes its open sub-tasks: done marks them done, incomplete marks them incomplete with its reason; its follow-up carries the machines not done, and a bulk task completed with machines left incomplete can create one too (createFollowUp). Tasks sent to a partner only accept details, dueDate and priorityId.
+Change a task, with the dashboard's rules: status changes need 'Change task status from mobile' (assignees may still complete their own work), reassigning needs 'Reassign tasks', blocked tasks can't progress, producing tasks complete with goodQuantity / scrapQuantity (counts during the run: tasks_record_counts), maintenance types may need failure codes (problemCodeId, causeCodeId, remedyCodeId) to complete, conversion tasks turn their items into others when done and are refused if stock is short or a unit isn't scanned (conversion), 'incomplete' needs a reason and can create a follow-up (createFollowUp), 'declined' needs a reason. Closing a bulk task closes its open sub-tasks: done marks them done, incomplete marks them incomplete with its reason; its follow-up carries the machines not done, and a bulk task completed with machines left incomplete can create one too (createFollowUp). Tasks sent to a partner only accept details, dueDate and priorityId.
 
 **REST:** `PATCH /api/v1/tasks/:id` · **Permission:** any member of the company · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** preview (checks the change and lists its effects, without making it) · **MCP:** tool `tasks_update`
 
@@ -392,6 +393,7 @@ Change a task, with the dashboard's rules: status changes need 'Change task stat
 | `problemCodeId` | integer |  | Failure coding (reason_codes_list kind failure_problem); types that require it can't complete without all three |
 | `causeCodeId` | integer |  | Failure coding: kind failure_cause |
 | `remedyCodeId` | integer |  | Failure coding: kind failure_remedy |
+| `conversion` | object |  | For a conversion task: the units scanned (sent with status 'done', or before), and changed amounts (needs 'Reassign tasks'). See tasks_conversion |
 
 **Output**
 
@@ -600,6 +602,65 @@ The technician scans (or, for a damaged label, types) the barcode of the unit in
 | `expected` | object | yes | The unit the task names (before a retarget) |
 | `unitVerifiedAt` | string (date-time) \| null | yes |  |
 
+### `tasks.conversion`: What a conversion task converts
+
+For a task of a conversion type: the items it uses up and makes, with amounts and storage units, what is short right now, the units scanned so far, and, once the task is done, exactly what was used and made and which unit came from which. Amounts are changed and scans reported with tasks_update (conversion).
+
+**REST:** `GET /api/v1/tasks/:id/conversion` · **Permission:** any member of the company · **Effect:** read · **MCP:** tool `tasks_conversion`
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Task external id |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Task external id |
+| `status` | `pending` \| `converted` \| `reversed` | yes | pending: converts when the task is done; reversed: converted, then undone |
+| `lines` | object[] | yes |  |
+| `shortages` | string[] | yes | While pending: what there isn't enough of right now |
+| `report` | object \| null | yes | The units scanned so far |
+| `used` | object[] | yes |  |
+| `made` | object[] | yes |  |
+| `convertedAt` | string (date-time) \| null | yes |  |
+| `convertedBy` | string \| null | yes |  |
+| `reversedAt` | string (date-time) \| null | yes |  |
+| `reversedBy` | string \| null | yes |  |
+| `reverseReason` | string \| null | yes |  |
+
+### `tasks.reverse_conversion`: Reverse a conversion
+
+Undo a conversion made by mistake: what it made leaves stock and what it used comes back, as movements of their own, with your reason on record. Only while everything it made is still in stock where it can be taken back. The task keeps its status; reopened and done again, it converts again.
+
+**REST:** `POST /api/v1/tasks/:id/conversion/reverse` · **Permission:** `inventory:adjust` · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Task external id |
+| `reason` | string | yes | Why, for the record |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Task external id |
+| `status` | `pending` \| `converted` \| `reversed` | yes | pending: converts when the task is done; reversed: converted, then undone |
+| `lines` | object[] | yes |  |
+| `shortages` | string[] | yes | While pending: what there isn't enough of right now |
+| `report` | object \| null | yes | The units scanned so far |
+| `used` | object[] | yes |  |
+| `made` | object[] | yes |  |
+| `convertedAt` | string (date-time) \| null | yes |  |
+| `convertedBy` | string \| null | yes |  |
+| `reversedAt` | string (date-time) \| null | yes |  |
+| `reversedBy` | string \| null | yes |  |
+| `reverseReason` | string \| null | yes |  |
+
 ### `mobile.search`: Search from the mobile app
 
 The mobile app's search: tasks on any date by title, details, id (ours or the company's own), SSU, site, client, person or unit barcode, then SSUs by name or id. Tasks follow the phone's rules: only those the user may see, and work not dispatched yet only with 'View pre-active tasks'. An exact id first, then open work before finished. A term under 2 characters finds nothing.
@@ -761,6 +822,8 @@ The company's task types: the templates every task is created from (work orders'
 | `isDataRequest` | boolean | yes | Tasks of this type ask a partner company for traceability data |
 | `isRemote` | boolean | yes |  |
 | `isInventory` | boolean | yes |  |
+| `isConversion` | boolean | yes | Tasks of this type turn items into other items when done |
+| `conversionLines` | object[] | yes | For a conversion type: what its tasks use up and make, unless a task says otherwise |
 | `defaultUseTransit` | boolean | yes | Inventory tasks stage stock through the transit bin by default |
 | `isBulk` | boolean | yes |  |
 | `reportMode` | `form` \| `voice` | yes | How workers report on mobile: the form, or a hold-to-talk button whose recording fills the form |
@@ -795,6 +858,8 @@ One task type by its id.
 | `isDataRequest` | boolean | yes | Tasks of this type ask a partner company for traceability data |
 | `isRemote` | boolean | yes |  |
 | `isInventory` | boolean | yes |  |
+| `isConversion` | boolean | yes | Tasks of this type turn items into other items when done |
+| `conversionLines` | object[] | yes | For a conversion type: what its tasks use up and make, unless a task says otherwise |
 | `defaultUseTransit` | boolean | yes | Inventory tasks stage stock through the transit bin by default |
 | `isBulk` | boolean | yes |  |
 | `reportMode` | `form` \| `voice` | yes | How workers report on mobile: the form, or a hold-to-talk button whose recording fills the form |
@@ -1409,6 +1474,8 @@ Everything that happened to one barcoded unit: where it is now, the tasks that n
 | `unit` | object | yes |  |
 | `tasks` | object[] | yes |  |
 | `transfers` | object[] \| null | yes | null without 'View inventory' |
+| `madeFrom` | object[] \| null | yes | What this unit was made from in a conversion; null without 'View inventory' |
+| `madeInto` | object[] \| null | yes | The units made from this one in a conversion; null without 'View inventory' |
 
 ### `scan.resolve`: Resolve a scanned code
 
