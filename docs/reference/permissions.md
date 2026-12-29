@@ -208,7 +208,7 @@ Capabilities: `config.apply`, `line_items.add_units`, `line_items.delete_units`,
 
 View Inventory
 
-Capabilities: `accounting.inventory_differences`, `customers.list`, `inventory.stock_levels`, `inventory_counts.get`, `inventory_counts.list`, `shipments.get`, `shipments.list`, `stock_transactions.list`, `stock_transactions.query`, `storage_units.get`, `storage_units.labels`, `storage_units.list`
+Capabilities: `accounting.inventory_differences`, `customers.list`, `inventory.stock_levels`, `inventory_counts.get`, `inventory_counts.list`, `line_items.recall`, `shipments.get`, `shipments.list`, `stock_transactions.list`, `stock_transactions.query`, `storage_units.get`, `storage_units.labels`, `storage_units.list`
 
 ## `inventory:manage`
 

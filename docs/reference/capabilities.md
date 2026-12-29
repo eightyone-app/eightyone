@@ -604,7 +604,7 @@ The technician scans (or, for a damaged label, types) the barcode of the unit in
 
 ### `tasks.conversion`: What a conversion task converts
 
-For a task of a conversion type: the items it uses up and makes, with amounts and storage units, what is short right now, the units scanned so far, and, once the task is done, exactly what was used and made and which unit came from which. Amounts are changed and scans reported with tasks_update (conversion).
+For a task of a conversion type: the items it uses up and makes, with amounts and storage units, what is short right now, the units scanned so far, and, once the task is done, exactly what was used and made and which unit came from which (never on a blinded task: `blinding`). Amounts are changed and scans reported with tasks_update (conversion).
 
 **REST:** `GET /api/v1/tasks/:id/conversion` · **Permission:** any member of the company · **Effect:** read · **MCP:** tool `tasks_conversion`
 
@@ -630,6 +630,7 @@ For a task of a conversion type: the items it uses up and makes, with amounts an
 | `reversedAt` | string (date-time) \| null | yes |  |
 | `reversedBy` | string \| null | yes |  |
 | `reverseReason` | string \| null | yes |  |
+| `blinding` | object \| null | yes | For a blinded task; its units then have an empty madeFrom |
 
 ### `tasks.reverse_conversion`: Reverse a conversion
 
@@ -660,6 +661,69 @@ Undo a conversion made by mistake: what it made leaves stock and what it used co
 | `reversedAt` | string (date-time) \| null | yes |  |
 | `reversedBy` | string \| null | yes |  |
 | `reverseReason` | string \| null | yes |  |
+| `blinding` | object \| null | yes | For a blinded task; its units then have an empty madeFrom |
+
+### `tasks.name_revealers`: Name who can reveal a blinded task's units
+
+The people who may record what each unit of a sealed task is made from, and reveal it later. Whoever plans the task ('Reassign tasks') chooses them, until the list is recorded; after that only the people on it can. Replaces the names there were.
+
+**Permission:** any member of the company · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** not supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Task external id |
+| `people` | string[] | yes | User ids |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Task external id |
+| `status` | `pending` \| `converted` \| `reversed` | yes | pending: converts when the task is done; reversed: converted, then undone |
+| `lines` | object[] | yes |  |
+| `shortages` | string[] | yes | While pending: what there isn't enough of right now |
+| `report` | object \| null | yes | The units scanned so far |
+| `used` | object[] | yes |  |
+| `made` | object[] | yes |  |
+| `convertedAt` | string (date-time) \| null | yes |  |
+| `convertedBy` | string \| null | yes |  |
+| `reversedAt` | string (date-time) \| null | yes |  |
+| `reversedBy` | string \| null | yes |  |
+| `reverseReason` | string \| null | yes |  |
+| `blinding` | object \| null | yes | For a blinded task; its units then have an empty madeFrom |
+
+### `tasks.record_sealed_list`: Record a blinded task's sealed list
+
+What every new unit of a sealed task is made from: all of them at once, replacing what was recorded before, until the task is done. Only for someone named on the task. Refused unless it adds up to what the task uses and makes. It is never shown again as a list.
+
+**Permission:** any member of the company · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** not supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Task external id |
+| `units` | object[] | yes |  |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Task external id |
+| `status` | `pending` \| `converted` \| `reversed` | yes | pending: converts when the task is done; reversed: converted, then undone |
+| `lines` | object[] | yes |  |
+| `shortages` | string[] | yes | While pending: what there isn't enough of right now |
+| `report` | object \| null | yes | The units scanned so far |
+| `used` | object[] | yes |  |
+| `made` | object[] | yes |  |
+| `convertedAt` | string (date-time) \| null | yes |  |
+| `convertedBy` | string \| null | yes |  |
+| `reversedAt` | string (date-time) \| null | yes |  |
+| `reversedBy` | string \| null | yes |  |
+| `reverseReason` | string \| null | yes |  |
+| `blinding` | object \| null | yes | For a blinded task; its units then have an empty madeFrom |
 
 ### `mobile.search`: Search from the mobile app
 
@@ -824,6 +888,9 @@ The company's task types: the templates every task is created from (work orders'
 | `isInventory` | boolean | yes |  |
 | `isConversion` | boolean | yes | Tasks of this type turn items into other items when done |
 | `conversionLines` | object[] | yes | For a conversion type: what its tasks use up and make, unless a task says otherwise |
+| `blinding` | `none` \| `sealed` \| `totals` | yes | For a conversion type: whether what each unit was made from is hidden. sealed: people named on the task can reveal it; totals: it isn't recorded, so nobody ever can |
+| `revealersMin` | integer \| null | yes | How many people a sealed task has to name |
+| `revealers` | object[] | yes | The people its sealed tasks start out naming (user ids) |
 | `defaultUseTransit` | boolean | yes | Inventory tasks stage stock through the transit bin by default |
 | `isBulk` | boolean | yes |  |
 | `reportMode` | `form` \| `voice` | yes | How workers report on mobile: the form, or a hold-to-talk button whose recording fills the form |
@@ -860,6 +927,9 @@ One task type by its id.
 | `isInventory` | boolean | yes |  |
 | `isConversion` | boolean | yes | Tasks of this type turn items into other items when done |
 | `conversionLines` | object[] | yes | For a conversion type: what its tasks use up and make, unless a task says otherwise |
+| `blinding` | `none` \| `sealed` \| `totals` | yes | For a conversion type: whether what each unit was made from is hidden. sealed: people named on the task can reveal it; totals: it isn't recorded, so nobody ever can |
+| `revealersMin` | integer \| null | yes | How many people a sealed task has to name |
+| `revealers` | object[] | yes | The people its sealed tasks start out naming (user ids) |
 | `defaultUseTransit` | boolean | yes | Inventory tasks stage stock through the transit bin by default |
 | `isBulk` | boolean | yes |  |
 | `reportMode` | `form` \| `voice` | yes | How workers report on mobile: the form, or a hold-to-talk button whose recording fills the form |
@@ -1475,6 +1545,7 @@ Everything that happened to one barcoded unit: where it is now, the tasks that n
 | `tasks` | object[] | yes |  |
 | `transfers` | object[] \| null | yes | null without 'View inventory' |
 | `madeFrom` | object[] \| null | yes | What this unit was made from in a conversion; null without 'View inventory' |
+| `sealed` | boolean | yes | Made by a blinded conversion: only the people named on its task can reveal what from |
 | `madeInto` | object[] \| null | yes | The units made from this one in a conversion; null without 'View inventory' |
 
 ### `scan.resolve`: Resolve a scanned code
@@ -2098,6 +2169,72 @@ Decide each line of a finalized count and post it. accepted: stock becomes the c
 | `reconciledAt` | string (date-time) \| null | yes |  |
 | `createdAt` | string (date-time) | yes |  |
 | `lines` | object[] | yes |  |
+
+## Units
+
+### `line_items.reveal`: Reveal what a blinded unit was made from
+
+One unit at a time, for someone named on the task that made it, with a reason. Who asked, about which unit, when and why is kept for good and shown on the task; the answer isn't. Works for a unit that has left stock too.
+
+**Permission:** any member of the company · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** not supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `unit` | string | yes | The unit's code or external id |
+| `reason` | string | yes | Why, for the record: everyone who sees the task sees it |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `unit` | object | yes |  |
+| `madeFrom` | object[] | yes |  |
+
+### `line_items.recall`: Which units a lot or unit went into
+
+For a recall: the barcoded units made, in conversions, from one lot or one barcoded unit, and where they are now. A blinded conversion doesn't say which of its units came from the source, so all of its units are listed. Goods without codes aren't listed.
+
+**REST:** `GET /api/v1/recall` · **Permission:** `inventory:view` · **Effect:** read · **MCP:** via `capabilities_call`
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `lotCode` | string |  | A lot that was used up |
+| `product` | string |  | Its item (external id), when several items have a lot of that code |
+| `unit` | string |  | Or a barcoded unit that was used up: its code or external id |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source` | string | yes |  |
+| `tasks` | object[] | yes |  |
+
+### `line_items.recall_sealed`: Reveal which blinded units came from a lot or unit
+
+For a recall that can't wait for every unit of a blinded task: exactly the units made from one lot or one barcoded unit. If that source is the drug, this says which units hold it, so it is a reveal: only for someone named on the task, with a reason, kept for good on the task. Tasks the caller isn't named on are left out.
+
+**Permission:** any member of the company · **Effect:** write · **Idempotency-Key:** not accepted · **Dry run:** not supported · **MCP:** no
+
+**Input**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `lotCode` | string |  | A lot that was used up |
+| `product` | string |  | Its item (external id), when several items have a lot of that code |
+| `unit` | string |  | Or a barcoded unit that was used up: its code or external id |
+| `reason` | string | yes | Why, for the record: everyone who sees the task sees it |
+
+**Output**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source` | string | yes |  |
+| `units` | object[] | yes |  |
+| `notNamedOn` | integer | yes | Blinded tasks that used it too, whose people have to be asked |
 
 ## Products
 

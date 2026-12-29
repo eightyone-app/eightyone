@@ -77,7 +77,7 @@ Every tool acts as the connected user, in one company, with that user's permissi
 - **`task_types_get`**: One task type by its id.
 - **`task_types_list`**: The company's task types: the templates every task is created from (work orders' operations, maintenance, NCRs, inspections, approvals…), alphabetically. Use a type's `id` as `typeId` when creating a task.
 - **`tasks_connect`** (changes data): Link two tasks. 'dependency': the second waits for the first. It can't progress until the first is done, and goes back to open if it was already ready or dispatched (it becomes ready if the first is already done). 'follow': only records that the second follows the first. Connections are removed in the dashboard.
-- **`tasks_conversion`**: For a task of a conversion type: the items it uses up and makes, with amounts and storage units, what is short right now, the units scanned so far, and, once the task is done, exactly what was used and made and which unit came from which. Amounts are changed and scans reported with tasks_update (conversion).
+- **`tasks_conversion`**: For a task of a conversion type: the items it uses up and makes, with amounts and storage units, what is short right now, the units scanned so far, and, once the task is done, exactly what was used and made and which unit came from which (never on a blinded task: `blinding`). Amounts are changed and scans reported with tasks_update (conversion).
 - **`tasks_create`** (changes data): Create a task of a task type, exactly as the dashboard does: the type's defaults apply (SLA due date, default assignee, transit, created-as-ready), and the task.created webhook fires. Needs 'Create tasks' unless the type is user-generated.
 - **`tasks_get`**: One task by its id.
 - **`tasks_get_form`**: The fields a task's form records, in order: type, whether it's required, the choices of a select, the limits of a measurement, whether a condition hides it, and the current answer. Answer them with tasks_submit_form.
@@ -105,6 +105,7 @@ Not listed as tools, to keep the list short. Find them with `capabilities_search
 - `handoffs.get`: Get a handoff
 - `handoffs.list`: List handoffs
 - `handoffs.timeline`: Handoff timeline
+- `line_items.recall`: Which units a lot or unit went into
 - `machine_catalog.lookup_sku`: Find a machine by SKU
 - `partner_deliveries.get`: Get a partner delivery
 - `partner_deliveries.list`: List partner deliveries

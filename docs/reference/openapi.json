@@ -5729,6 +5729,29 @@
                                 "additionalProperties": false
                               }
                             },
+                            "blinding": {
+                              "description": "On a type that converts: hides what each new unit was made from. sealed: recorded for the people named (the item made needs a code type); totals: never recorded, so nobody can find out",
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "sealed",
+                                "totals"
+                              ]
+                            },
+                            "revealersMin": {
+                              "description": "With blinding sealed: how many people each task has to name (default 2)",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 20
+                            },
+                            "revealers": {
+                              "description": "With blinding sealed: emails of the people its tasks start out naming",
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
                             "isDataRequest": {
                               "description": "Asks a partner company for data",
                               "type": "boolean"
@@ -8411,6 +8434,29 @@
                               "additionalProperties": false
                             }
                           },
+                          "blinding": {
+                            "description": "On a type that converts: hides what each new unit was made from. sealed: recorded for the people named (the item made needs a code type); totals: never recorded, so nobody can find out",
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "sealed",
+                              "totals"
+                            ]
+                          },
+                          "revealersMin": {
+                            "description": "With blinding sealed: how many people each task has to name (default 2)",
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 20
+                          },
+                          "revealers": {
+                            "description": "With blinding sealed: emails of the people its tasks start out naming",
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "isDataRequest": {
                             "description": "Asks a partner company for data",
                             "type": "boolean"
@@ -10910,6 +10956,29 @@
                                   "quantity"
                                 ],
                                 "additionalProperties": false
+                              }
+                            },
+                            "blinding": {
+                              "description": "On a type that converts: hides what each new unit was made from. sealed: recorded for the people named (the item made needs a code type); totals: never recorded, so nobody can find out",
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "sealed",
+                                "totals"
+                              ]
+                            },
+                            "revealersMin": {
+                              "description": "With blinding sealed: how many people each task has to name (default 2)",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 20
+                            },
+                            "revealers": {
+                              "description": "With blinding sealed: emails of the people its tasks start out naming",
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
                               }
                             },
                             "isDataRequest": {
@@ -13602,6 +13671,29 @@
                                   "quantity"
                                 ],
                                 "additionalProperties": false
+                              }
+                            },
+                            "blinding": {
+                              "description": "On a type that converts: hides what each new unit was made from. sealed: recorded for the people named (the item made needs a code type); totals: never recorded, so nobody can find out",
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "sealed",
+                                "totals"
+                              ]
+                            },
+                            "revealersMin": {
+                              "description": "With blinding sealed: how many people each task has to name (default 2)",
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 20
+                            },
+                            "revealers": {
+                              "description": "With blinding sealed: emails of the people its tasks start out naming",
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
                               }
                             },
                             "isDataRequest": {
@@ -25073,6 +25165,10 @@
                       ],
                       "description": "What this unit was made from in a conversion; null without 'View inventory'"
                     },
+                    "sealed": {
+                      "type": "boolean",
+                      "description": "Made by a blinded conversion: only the people named on its task can reveal what from"
+                    },
                     "madeInto": {
                       "anyOf": [
                         {
@@ -25174,6 +25270,7 @@
                     "tasks",
                     "transfers",
                     "madeFrom",
+                    "sealed",
                     "madeInto"
                   ],
                   "additionalProperties": false
@@ -31777,6 +31874,229 @@
         "x-eightyone-dry-run": "n/a"
       }
     },
+    "/api/v1/recall": {
+      "get": {
+        "operationId": "line_items.recall",
+        "summary": "Which units a lot or unit went into",
+        "description": "For a recall: the barcoded units made, in conversions, from one lot or one barcoded unit, and where they are now. A blinded conversion doesn't say which of its units came from the source, so all of its units are listed. Goods without codes aren't listed.\n\nPermission: `inventory:view`.",
+        "tags": [
+          "Units"
+        ],
+        "parameters": [
+          {
+            "name": "lotCode",
+            "in": "query",
+            "required": false,
+            "description": "A lot that was used up",
+            "schema": {
+              "description": "A lot that was used up",
+              "type": "string"
+            }
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "description": "Its item (external id), when several items have a lot of that code",
+            "schema": {
+              "description": "Its item (external id), when several items have a lot of that code",
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "required": false,
+            "description": "Or a barcoded unit that was used up: its code or external id",
+            "schema": {
+              "description": "Or a barcoded unit that was used up: its code or external id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "description": "The conversion's task, when you may see it",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "blinded": {
+                            "type": "boolean",
+                            "description": "Which of its units came from this source is hidden, so all of them are listed"
+                          },
+                          "units": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "code": {
+                                  "type": "string"
+                                },
+                                "inStock": {
+                                  "type": "boolean"
+                                },
+                                "storageUnit": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "name": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "exact": {
+                                  "type": "boolean",
+                                  "description": "False: it may be, or may not be"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "code",
+                                "inStock",
+                                "storageUnit",
+                                "exact"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "blinded",
+                          "units"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "tasks"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (problem `invalid_input` lists the fields)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (problem `missing_permission`), or the key's company doesn't match",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (e.g. an Idempotency-Key still in progress)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable (e.g. `dry_run_unsupported`, `idempotency_key_reused`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-eightyone-capability": "line_items.recall",
+        "x-eightyone-permission": "inventory:view",
+        "x-eightyone-effect": "read",
+        "x-eightyone-idempotent": false,
+        "x-eightyone-dry-run": "n/a"
+      }
+    },
     "/api/v1/scan/resolve": {
       "get": {
         "operationId": "scan.resolve",
@@ -38191,6 +38511,48 @@
                             },
                             "description": "For a conversion type: what its tasks use up and make, unless a task says otherwise"
                           },
+                          "blinding": {
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "sealed",
+                              "totals"
+                            ],
+                            "description": "For a conversion type: whether what each unit was made from is hidden. sealed: people named on the task can reveal it; totals: it isn't recorded, so nobody ever can"
+                          },
+                          "revealersMin": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "How many people a sealed task has to name"
+                          },
+                          "revealers": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "The people its sealed tasks start out naming (user ids)"
+                          },
                           "defaultUseTransit": {
                             "type": "boolean",
                             "description": "Inventory tasks stage stock through the transit bin by default"
@@ -38276,6 +38638,9 @@
                           "isInventory",
                           "isConversion",
                           "conversionLines",
+                          "blinding",
+                          "revealersMin",
+                          "revealers",
                           "defaultUseTransit",
                           "isBulk",
                           "reportMode",
@@ -38573,6 +38938,48 @@
                       },
                       "description": "For a conversion type: what its tasks use up and make, unless a task says otherwise"
                     },
+                    "blinding": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "sealed",
+                        "totals"
+                      ],
+                      "description": "For a conversion type: whether what each unit was made from is hidden. sealed: people named on the task can reveal it; totals: it isn't recorded, so nobody ever can"
+                    },
+                    "revealersMin": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "How many people a sealed task has to name"
+                    },
+                    "revealers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The people its sealed tasks start out naming (user ids)"
+                    },
                     "defaultUseTransit": {
                       "type": "boolean",
                       "description": "Inventory tasks stage stock through the transit bin by default"
@@ -38658,6 +39065,9 @@
                     "isInventory",
                     "isConversion",
                     "conversionLines",
+                    "blinding",
+                    "revealersMin",
+                    "revealers",
                     "defaultUseTransit",
                     "isBulk",
                     "reportMode",
@@ -40652,7 +41062,7 @@
                         }
                       },
                       "madeUnits": {
-                        "description": "Every barcoded unit made. With usedCodes, replaces what was reported before",
+                        "description": "Every barcoded unit made. With usedCodes, replaces what was reported before. On a blinded task: without `from`, and not at all where it has a sealed list",
                         "maxItems": 1000,
                         "type": "array",
                         "items": {
@@ -41192,7 +41602,7 @@
       "get": {
         "operationId": "tasks.conversion",
         "summary": "What a conversion task converts",
-        "description": "For a task of a conversion type: the items it uses up and makes, with amounts and storage units, what is short right now, the units scanned so far, and, once the task is done, exactly what was used and made and which unit came from which. Amounts are changed and scans reported with tasks_update (conversion).\n\nPermission: `member`.",
+        "description": "For a task of a conversion type: the items it uses up and makes, with amounts and storage units, what is short right now, the units scanned so far, and, once the task is done, exactly what was used and made and which unit came from which (never on a blinded task: `blinding`). Amounts are changed and scans reported with tasks_update (conversion).\n\nPermission: `member`.",
         "tags": [
           "Tasks"
         ],
@@ -41728,6 +42138,140 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "blinding": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "sealed",
+                                "totals"
+                              ],
+                              "description": "sealed: the people named can reveal a unit; totals: it isn't recorded, so nobody ever can"
+                            },
+                            "peopleNeeded": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "How many people have to be named"
+                            },
+                            "people": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "active": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "active"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "youAreNamed": {
+                              "type": "boolean"
+                            },
+                            "list": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "units": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "recordedAt": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    "recordedBy": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "units",
+                                    "recordedAt",
+                                    "recordedBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "That the sealed list is recorded, never what it says. From then on only the people named change who is"
+                            },
+                            "reveals": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "by": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "unit",
+                                      "recall"
+                                    ]
+                                  },
+                                  "asked": {
+                                    "type": "string",
+                                    "description": "The unit, or the source of a recall"
+                                  },
+                                  "reason": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "by",
+                                  "kind",
+                                  "asked",
+                                  "reason"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Every time someone looked"
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "peopleNeeded",
+                            "people",
+                            "youAreNamed",
+                            "list",
+                            "reveals"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "For a blinded task; its units then have an empty madeFrom"
                     }
                   },
                   "required": [
@@ -41742,7 +42286,8 @@
                     "convertedBy",
                     "reversedAt",
                     "reversedBy",
-                    "reverseReason"
+                    "reverseReason",
+                    "blinding"
                   ],
                   "additionalProperties": false
                 }
@@ -42411,6 +42956,140 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "blinding": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "sealed",
+                                "totals"
+                              ],
+                              "description": "sealed: the people named can reveal a unit; totals: it isn't recorded, so nobody ever can"
+                            },
+                            "peopleNeeded": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "How many people have to be named"
+                            },
+                            "people": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "active": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "active"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "youAreNamed": {
+                              "type": "boolean"
+                            },
+                            "list": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "units": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "recordedAt": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    },
+                                    "recordedBy": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "units",
+                                    "recordedAt",
+                                    "recordedBy"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "That the sealed list is recorded, never what it says. From then on only the people named change who is"
+                            },
+                            "reveals": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "by": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "unit",
+                                      "recall"
+                                    ]
+                                  },
+                                  "asked": {
+                                    "type": "string",
+                                    "description": "The unit, or the source of a recall"
+                                  },
+                                  "reason": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "by",
+                                  "kind",
+                                  "asked",
+                                  "reason"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Every time someone looked"
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "peopleNeeded",
+                            "people",
+                            "youAreNamed",
+                            "list",
+                            "reveals"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "For a blinded task; its units then have an empty madeFrom"
                     }
                   },
                   "required": [
@@ -42425,7 +43104,8 @@
                     "convertedBy",
                     "reversedAt",
                     "reversedBy",
-                    "reverseReason"
+                    "reverseReason",
+                    "blinding"
                   ],
                   "additionalProperties": false
                 }
