@@ -1286,7 +1286,7 @@ One SSU by its external id, with the site it stands on (and that site's client),
 
 ### `ssus.update`: Update an SSU
 
-Change an SSU's name, image, active flag, default flag or location. Making it the default unsets the default on the other SSUs of its sites.
+Change an SSU's name (its storage unit is renamed with it), image, active flag, default flag or location. Making it the default unsets the default on the other SSUs of its sites.
 
 **REST:** `PUT /api/v1/ssus/:id` · **Permission:** `clients:manage` · **Effect:** write · **Idempotency-Key:** accepted · **Dry run:** supported · **MCP:** no
 

@@ -34694,7 +34694,7 @@
       "put": {
         "operationId": "ssus.update",
         "summary": "Update an SSU",
-        "description": "Change an SSU's name, image, active flag, default flag or location. Making it the default unsets the default on the other SSUs of its sites.\n\nPermission: `clients:manage`.",
+        "description": "Change an SSU's name (its storage unit is renamed with it), image, active flag, default flag or location. Making it the default unsets the default on the other SSUs of its sites.\n\nPermission: `clients:manage`.",
         "tags": [
           "SSUs"
         ],
